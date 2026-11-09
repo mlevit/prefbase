@@ -1,0 +1,207 @@
+{
+  "name": "10-read-only-token",
+  "steps": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/alice/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{RO_TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"QCxlocARh3SO46gE673Nv0\"",
+          "Cache-Control": "no-cache"
+        },
+        "body": {
+          "values": {
+            "font_size": 14,
+            "legacy_mode": false,
+            "tags": [],
+            "theme": "light"
+          },
+          "sources": {
+            "font_size": "default",
+            "legacy_mode": "default",
+            "tags": "default",
+            "theme": "default"
+          },
+          "meta": {},
+          "revision": 0
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/alice/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{RO_TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "set": {
+            "theme": "dark"
+          }
+        }
+      },
+      "response": {
+        "status": 403,
+        "body": {
+          "error": "a read-only token cannot change values",
+          "code": "token_read_only",
+          "hint": "use a token with scope rw to write"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/segments/site",
+        "headers": {
+          "Authorization": "Bearer {{RO_TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "set": {
+            "maintenance": true
+          }
+        }
+      },
+      "response": {
+        "status": 403,
+        "body": {
+          "error": "a read-only token cannot change values",
+          "code": "token_read_only",
+          "hint": "use a token with scope rw to write"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/alice/segments/prefs/explain/theme",
+        "headers": {
+          "Authorization": "Bearer {{RO_TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "key": "theme",
+          "state": "public",
+          "type": "string",
+          "default": "light",
+          "stored": null,
+          "stored_valid": null,
+          "value": "light",
+          "source": "default"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/definitions",
+        "headers": {
+          "Authorization": "Bearer {{RO_TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"0GFcFwF2CHfJhqDymy-aEM\"",
+          "Cache-Control": "no-cache"
+        },
+        "body": {
+          "definition_version": 6,
+          "segments": [
+            {
+              "key": "prefs",
+              "scope": "user",
+              "preferences": [
+                {
+                  "key": "font_size",
+                  "state": "public",
+                  "version": 1,
+                  "type": "int",
+                  "nullable": false,
+                  "default": 14,
+                  "constraints": {
+                    "min": 8,
+                    "max": 40
+                  }
+                },
+                {
+                  "key": "legacy_mode",
+                  "state": "public",
+                  "version": 1,
+                  "type": "bool",
+                  "nullable": false,
+                  "default": false
+                },
+                {
+                  "key": "tags",
+                  "state": "public",
+                  "version": 1,
+                  "type": "list",
+                  "element": {
+                    "type": "string"
+                  },
+                  "nullable": false,
+                  "default": [],
+                  "constraints": {
+                    "maxItems": 5
+                  }
+                },
+                {
+                  "key": "theme",
+                  "state": "public",
+                  "version": 1,
+                  "type": "string",
+                  "nullable": false,
+                  "default": "light",
+                  "constraints": {
+                    "enum": [
+                      "light",
+                      "dark",
+                      "system"
+                    ]
+                  },
+                  "description": "Colour scheme"
+                }
+              ]
+            },
+            {
+              "key": "site",
+              "scope": "project",
+              "preferences": [
+                {
+                  "key": "maintenance",
+                  "state": "public",
+                  "version": 1,
+                  "type": "bool",
+                  "nullable": false,
+                  "default": false
+                },
+                {
+                  "key": "motd",
+                  "state": "public",
+                  "version": 1,
+                  "type": "string",
+                  "nullable": true,
+                  "default": null,
+                  "constraints": {
+                    "maxLength": 200
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,218 @@
+{
+  "name": "08-project-scope",
+  "steps": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/segments/site",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"ccYqTsmexWzstrMin4BfAg\"",
+          "Cache-Control": "no-cache"
+        },
+        "body": {
+          "values": {
+            "maintenance": false,
+            "motd": null
+          },
+          "sources": {
+            "maintenance": "default",
+            "motd": "default"
+          },
+          "meta": {},
+          "revision": 0
+        }
+      },
+      "capture": {
+        "etag": "headers.etag"
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/segments/site",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json",
+          "If-Match": "\"0\""
+        },
+        "body": {
+          "set": {
+            "motd": "Back at 10:00",
+            "maintenance": true
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"eqRCpUa2Mi65EF-cbSnqVj\""
+        },
+        "body": {
+          "values": {
+            "maintenance": true,
+            "motd": "Back at 10:00"
+          },
+          "sources": {
+            "maintenance": "project",
+            "motd": "project"
+          },
+          "meta": {},
+          "revision": 1
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/segments/site",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "If-None-Match": "{{etag}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"eqRCpUa2Mi65EF-cbSnqVj\"",
+          "Cache-Control": "no-cache"
+        },
+        "body": {
+          "values": {
+            "maintenance": true,
+            "motd": "Back at 10:00"
+          },
+          "sources": {
+            "maintenance": "project",
+            "motd": "project"
+          },
+          "meta": {},
+          "revision": 1
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/segments/site",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "set": {
+            "motd": null
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"mUt0nZPthKKaZtqRiEJhRF\""
+        },
+        "body": {
+          "values": {
+            "maintenance": true,
+            "motd": null
+          },
+          "sources": {
+            "maintenance": "project",
+            "motd": "project"
+          },
+          "meta": {},
+          "revision": 2
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/segments/site/explain/motd",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "key": "motd",
+          "state": "public",
+          "type": "string",
+          "default": null,
+          "stored": null,
+          "stored_valid": true,
+          "value": null,
+          "source": "project"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/segments/site",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "unset": [
+            "motd",
+            "maintenance"
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"Qfo9cRRIR9ZTERuaTbS4v7\""
+        },
+        "body": {
+          "values": {
+            "maintenance": false,
+            "motd": null
+          },
+          "sources": {
+            "maintenance": "default",
+            "motd": "default"
+          },
+          "meta": {},
+          "revision": 3
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/segments/site",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "If-None-Match": "{{etag}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"Qfo9cRRIR9ZTERuaTbS4v7\"",
+          "Cache-Control": "no-cache"
+        },
+        "body": {
+          "values": {
+            "maintenance": false,
+            "motd": null
+          },
+          "sources": {
+            "maintenance": "default",
+            "motd": "default"
+          },
+          "meta": {},
+          "revision": 3
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,312 @@
+{
+  "name": "06-invalid-values",
+  "steps": [
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/dave/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "set": {
+            "theme": "dark",
+            "font_size": 99
+          }
+        }
+      },
+      "response": {
+        "status": 422,
+        "body": {
+          "error": "font_size: the value is out of range",
+          "code": "out_of_range",
+          "hint": "send int, from 8 to 40",
+          "key": "font_size",
+          "expected": "int, from 8 to 40"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/dave/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "set": {
+            "theme": "blue"
+          }
+        }
+      },
+      "response": {
+        "status": 422,
+        "body": {
+          "error": "theme: the value is not one of the allowed values",
+          "code": "not_in_enum",
+          "hint": "send one of \"light\", \"dark\", \"system\"",
+          "key": "theme",
+          "expected": "one of \"light\", \"dark\", \"system\""
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/dave/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "set": {
+            "font_size": "18"
+          }
+        }
+      },
+      "response": {
+        "status": 422,
+        "body": {
+          "error": "font_size: the value is not an int",
+          "code": "invalid_type",
+          "hint": "send int, from 8 to 40",
+          "key": "font_size",
+          "expected": "int, from 8 to 40"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/dave/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "set": {
+            "tags": [
+              "a",
+              "b",
+              "c",
+              "d",
+              "e",
+              "f"
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 422,
+        "body": {
+          "error": "tags: the list has too many items",
+          "code": "too_many_items",
+          "hint": "send at most 5 items",
+          "key": "tags",
+          "expected": "at most 5 items"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/dave/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "set": {
+            "legacy_mode": null
+          }
+        }
+      },
+      "response": {
+        "status": 422,
+        "body": {
+          "error": "legacy_mode: null is not allowed",
+          "code": "invalid_type",
+          "hint": "send bool",
+          "key": "legacy_mode",
+          "expected": "bool"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/dave/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "set": {
+            "colour": "red"
+          }
+        }
+      },
+      "response": {
+        "status": 422,
+        "body": {
+          "error": "colour: the segment has no preference with this key",
+          "code": "unknown_preference",
+          "hint": "read the project's definitions for the keys of this segment",
+          "key": "colour"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/dave/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "set": {
+            "beta": true
+          }
+        }
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "error": "beta: the preference is a draft, so it cannot be written yet",
+          "code": "preference_draft",
+          "hint": "publish the preference first",
+          "key": "beta"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/dave/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "set": {}
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "the write changes nothing",
+          "code": "invalid_request",
+          "hint": "send at least one key in set or unset"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/dave/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "set": {
+            "theme": "dark"
+          },
+          "unset": [
+            "theme"
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "theme is in both set and unset",
+          "code": "invalid_request",
+          "hint": "put each key in set or in unset, not both"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/dave/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "set": {
+            "theme": "dark"
+          },
+          "reset": true
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "body: Unrecognized key: \"reset\"",
+          "code": "invalid_request",
+          "hint": "GET /openapi.json describes each request"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/dave/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "text/plain"
+        },
+        "body": {
+          "set": {
+            "theme": "dark"
+          }
+        }
+      },
+      "response": {
+        "status": 415,
+        "body": {
+          "error": "the body must be JSON",
+          "code": "unsupported_media_type",
+          "hint": "send Content-Type: application/json, or no body"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/dave/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"QCxlocARh3SO46gE673Nv0\"",
+          "Cache-Control": "no-cache"
+        },
+        "body": {
+          "values": {
+            "font_size": 14,
+            "legacy_mode": false,
+            "tags": [],
+            "theme": "light"
+          },
+          "sources": {
+            "font_size": "default",
+            "legacy_mode": "default",
+            "tags": "default",
+            "theme": "default"
+          },
+          "meta": {},
+          "revision": 0
+        }
+      }
+    }
+  ]
+}

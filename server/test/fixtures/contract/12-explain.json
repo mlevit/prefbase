@@ -1,0 +1,130 @@
+{
+  "name": "12-explain",
+  "steps": [
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/frank/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "set": {
+            "font_size": 18
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"GhHa0IBm-9cjy-INJcYmtK\""
+        },
+        "body": {
+          "values": {
+            "font_size": 18,
+            "legacy_mode": false,
+            "tags": [],
+            "theme": "light"
+          },
+          "sources": {
+            "font_size": "user",
+            "legacy_mode": "default",
+            "tags": "default",
+            "theme": "default"
+          },
+          "meta": {},
+          "revision": 1
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/frank/segments/prefs/explain/font_size",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "key": "font_size",
+          "state": "public",
+          "type": "int",
+          "default": 14,
+          "stored": 18,
+          "stored_valid": true,
+          "value": 18,
+          "source": "user"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/frank/segments/prefs/explain/theme",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "key": "theme",
+          "state": "public",
+          "type": "string",
+          "default": "light",
+          "stored": null,
+          "stored_valid": null,
+          "value": "light",
+          "source": "default"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/never-seen/segments/prefs/explain/tags",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "key": "tags",
+          "state": "public",
+          "type": "list",
+          "default": [],
+          "stored": null,
+          "stored_valid": null,
+          "value": [],
+          "source": "default"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/segments/site/explain/maintenance",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "key": "maintenance",
+          "state": "public",
+          "type": "bool",
+          "default": false,
+          "stored": null,
+          "stored_valid": null,
+          "value": false,
+          "source": "default"
+        }
+      }
+    }
+  ]
+}

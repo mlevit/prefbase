@@ -1,0 +1,266 @@
+{
+  "name": "17-renamed-preference",
+  "steps": [
+    {
+      "before": [
+        {
+          "action": "rename",
+          "segment": "prefs",
+          "key": "theme",
+          "newKey": "colour"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/hana/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"57D6phfAGM3dI-51KwKWCB\"",
+          "Cache-Control": "no-cache"
+        },
+        "body": {
+          "values": {
+            "colour": "light",
+            "font_size": 14,
+            "legacy_mode": false,
+            "tags": [],
+            "theme": "light"
+          },
+          "sources": {
+            "colour": "default",
+            "font_size": "default",
+            "legacy_mode": "default",
+            "tags": "default",
+            "theme": "default"
+          },
+          "meta": {
+            "theme": {
+              "alias_of": "colour"
+            }
+          },
+          "revision": 0
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/hana/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "set": {
+            "theme": "dark"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"NUGj65mciPc6GDLvJooqgg\""
+        },
+        "body": {
+          "values": {
+            "colour": "dark",
+            "font_size": 14,
+            "legacy_mode": false,
+            "tags": [],
+            "theme": "dark"
+          },
+          "sources": {
+            "colour": "user",
+            "font_size": "default",
+            "legacy_mode": "default",
+            "tags": "default",
+            "theme": "user"
+          },
+          "meta": {
+            "theme": {
+              "alias_of": "colour"
+            }
+          },
+          "revision": 1
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/hana/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "set": {
+            "colour": "light",
+            "theme": "system"
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "colour and theme name the same preference: one is an alias of the other",
+          "code": "invalid_request",
+          "hint": "send the preference once, under its current key",
+          "key": "theme"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/hana/segments/prefs/explain/theme",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "key": "theme",
+          "state": "public",
+          "type": "string",
+          "default": "light",
+          "stored": "dark",
+          "stored_valid": true,
+          "value": "dark",
+          "source": "user",
+          "alias_of": "colour"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/hana/segments/prefs/explain/colour",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "key": "colour",
+          "state": "public",
+          "type": "string",
+          "default": "light",
+          "stored": "dark",
+          "stored_valid": true,
+          "value": "dark",
+          "source": "user"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/definitions",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"QZ6UuKXQdUHiZR2Jsiqvn5\"",
+          "Cache-Control": "no-cache"
+        },
+        "body": {
+          "definition_version": 7,
+          "segments": [
+            {
+              "key": "prefs",
+              "scope": "user",
+              "preferences": [
+                {
+                  "key": "colour",
+                  "state": "public",
+                  "version": 1,
+                  "type": "string",
+                  "nullable": false,
+                  "default": "light",
+                  "constraints": {
+                    "enum": [
+                      "light",
+                      "dark",
+                      "system"
+                    ]
+                  },
+                  "description": "Colour scheme"
+                },
+                {
+                  "key": "font_size",
+                  "state": "public",
+                  "version": 1,
+                  "type": "int",
+                  "nullable": false,
+                  "default": 14,
+                  "constraints": {
+                    "min": 8,
+                    "max": 40
+                  }
+                },
+                {
+                  "key": "legacy_mode",
+                  "state": "public",
+                  "version": 1,
+                  "type": "bool",
+                  "nullable": false,
+                  "default": false
+                },
+                {
+                  "key": "tags",
+                  "state": "public",
+                  "version": 1,
+                  "type": "list",
+                  "element": {
+                    "type": "string"
+                  },
+                  "nullable": false,
+                  "default": [],
+                  "constraints": {
+                    "maxItems": 5
+                  }
+                }
+              ]
+            },
+            {
+              "key": "site",
+              "scope": "project",
+              "preferences": [
+                {
+                  "key": "maintenance",
+                  "state": "public",
+                  "version": 1,
+                  "type": "bool",
+                  "nullable": false,
+                  "default": false
+                },
+                {
+                  "key": "motd",
+                  "state": "public",
+                  "version": 1,
+                  "type": "string",
+                  "nullable": true,
+                  "default": null,
+                  "constraints": {
+                    "maxLength": 200
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

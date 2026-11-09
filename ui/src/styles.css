@@ -1,0 +1,255 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. Components use only these, through the Tailwind names in @theme below (bg-surface, text-muted,
+ * border-border...). A colour literal belongs here and nowhere else.
+ * Light is the default. Dark follows the system unless data-theme="light" is set on <html>, and data-theme="dark"
+ * forces it. The dark values appear twice for that reason: keep both copies equal.
+ */
+:root {
+  color-scheme: light;
+  --bg: oklch(98.4% 0.003 265);
+  --surface: oklch(100% 0 0);
+  --surface-2: oklch(96.4% 0.005 265);
+  --border: oklch(91.5% 0.007 265);
+  --border-strong: oklch(83% 0.01 265);
+  /* The border of a text box, a select and a switch: 3:1 against surface and surface-2 (WCAG 1.4.11). */
+  --input: oklch(62% 0.015 265);
+  --fg: oklch(23% 0.02 265);
+  --muted: oklch(47% 0.02 265);
+  --accent: oklch(50% 0.2 268);
+  --accent-hover: oklch(45% 0.2 268);
+  --accent-fg: oklch(100% 0 0);
+  --accent-soft: oklch(95% 0.03 268);
+  --accent-soft-fg: oklch(42% 0.17 268);
+  --danger: oklch(52% 0.2 27);
+  --danger-hover: oklch(47% 0.19 27);
+  --danger-fg: oklch(100% 0 0);
+  --danger-soft: oklch(96% 0.025 27);
+  --danger-soft-fg: oklch(45% 0.17 27);
+  --warning-soft: oklch(95.5% 0.05 85);
+  --warning-soft-fg: oklch(43% 0.09 65);
+  --success-soft: oklch(95.5% 0.04 155);
+  --success-soft-fg: oklch(40% 0.1 155);
+  --overlay: oklch(20% 0.02 265 / 0.45);
+  /* Syntax colours of the code boxes: each has at least 4.5:1 against surface and surface-2 (5.4:1 at the least). */
+  --code-keyword: oklch(50% 0.2 305);
+  --code-string: oklch(48% 0.12 150);
+  --code-comment: oklch(50% 0.02 265);
+  --code-number: oklch(50% 0.13 45);
+  --code-function: oklch(48% 0.13 250);
+  --code-punctuation: oklch(40% 0.02 265);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: oklch(17% 0.008 265);
+    --surface: oklch(20.5% 0.01 265);
+    --surface-2: oklch(25% 0.012 265);
+    --border: oklch(29.5% 0.013 265);
+    --border-strong: oklch(39% 0.015 265);
+    --input: oklch(56% 0.015 265);
+    --fg: oklch(94% 0.005 265);
+    --muted: oklch(71% 0.015 265);
+    --accent: oklch(70% 0.14 268);
+    --accent-hover: oklch(76% 0.12 268);
+    --accent-fg: oklch(17% 0.03 268);
+    --accent-soft: oklch(29% 0.06 268);
+    --accent-soft-fg: oklch(86% 0.07 268);
+    --danger: oklch(69% 0.16 25);
+    --danger-hover: oklch(74% 0.14 25);
+    --danger-fg: oklch(17% 0.03 25);
+    --danger-soft: oklch(29% 0.06 25);
+    --danger-soft-fg: oklch(86% 0.07 25);
+    --warning-soft: oklch(31% 0.055 75);
+    --warning-soft-fg: oklch(89% 0.09 85);
+    --success-soft: oklch(29% 0.05 155);
+    --success-soft-fg: oklch(87% 0.08 155);
+    --overlay: oklch(0% 0 0 / 0.6);
+    --code-keyword: oklch(78% 0.12 310);
+    --code-string: oklch(80% 0.12 150);
+    --code-comment: oklch(68% 0.02 265);
+    --code-number: oklch(80% 0.11 60);
+    --code-function: oklch(80% 0.1 245);
+    --code-punctuation: oklch(82% 0.01 265);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: oklch(17% 0.008 265);
+  --surface: oklch(20.5% 0.01 265);
+  --surface-2: oklch(25% 0.012 265);
+  --border: oklch(29.5% 0.013 265);
+  --border-strong: oklch(39% 0.015 265);
+  --input: oklch(56% 0.015 265);
+  --fg: oklch(94% 0.005 265);
+  --muted: oklch(71% 0.015 265);
+  --accent: oklch(70% 0.14 268);
+  --accent-hover: oklch(76% 0.12 268);
+  --accent-fg: oklch(17% 0.03 268);
+  --accent-soft: oklch(29% 0.06 268);
+  --accent-soft-fg: oklch(86% 0.07 268);
+  --danger: oklch(69% 0.16 25);
+  --danger-hover: oklch(74% 0.14 25);
+  --danger-fg: oklch(17% 0.03 25);
+  --danger-soft: oklch(29% 0.06 25);
+  --danger-soft-fg: oklch(86% 0.07 25);
+  --warning-soft: oklch(31% 0.055 75);
+  --warning-soft-fg: oklch(89% 0.09 85);
+  --success-soft: oklch(29% 0.05 155);
+  --success-soft-fg: oklch(87% 0.08 155);
+  --overlay: oklch(0% 0 0 / 0.6);
+  --code-keyword: oklch(78% 0.12 310);
+  --code-string: oklch(80% 0.12 150);
+  --code-comment: oklch(68% 0.02 265);
+  --code-number: oklch(80% 0.11 60);
+  --code-function: oklch(80% 0.1 245);
+  --code-punctuation: oklch(82% 0.01 265);
+}
+
+/* Only the tokens above exist as colours: Tailwind's own palette is switched off. */
+@theme {
+  --color-*: initial;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+@theme inline {
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-fg: var(--accent-soft-fg);
+  --color-danger: var(--danger);
+  --color-danger-hover: var(--danger-hover);
+  --color-danger-fg: var(--danger-fg);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-soft-fg: var(--danger-soft-fg);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-soft-fg: var(--warning-soft-fg);
+  --color-success-soft: var(--success-soft);
+  --color-success-soft-fg: var(--success-soft-fg);
+  --color-overlay: var(--overlay);
+  --color-code-keyword: var(--code-keyword);
+  --color-code-string: var(--code-string);
+  --color-code-comment: var(--code-comment);
+  --color-code-number: var(--code-number);
+  --color-code-function: var(--code-function);
+  --color-code-punctuation: var(--code-punctuation);
+}
+
+/*
+ * A small link on a touch screen gets a hit area of at least 44 by 44 px around it, with no change to the layout.
+ * A link that already covers its row with ::after does not use it.
+ */
+@utility touch-target {
+  @media (pointer: coarse) {
+    position: relative;
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      translate: -50% -50%;
+    }
+  }
+}
+
+/* A row that scrolls sideways fades out on each side that hides content. `Tabs` sets data-fade as it scrolls. */
+@utility scroll-fade {
+  &[data-fade="end"] {
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+  }
+  &[data-fade="start"] {
+    mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent);
+  }
+  &[data-fade="both"] {
+    mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+  }
+}
+
+/*
+ * DateInput (components/Field.tsx). Where the browser has ::-webkit-calendar-picker-indicator (Chrome, Edge, Safari), the
+ * indicator turns invisible and stays on top, so a tap or a click on it still opens the picker. The select's chevron is
+ * drawn in its place, and the text keeps clear of it. Where it has not (Firefox), none of this applies: the browser's own
+ * control stays, and the drawn chevron and the hint stay hidden. These rules sit outside a layer on purpose: the padding
+ * must beat the `px-3` of the control.
+ */
+.date-input-icon,
+.date-input-hint {
+  display: none;
+}
+@supports selector(::-webkit-calendar-picker-indicator) {
+  .date-input-icon {
+    display: contents;
+  }
+  .date-input-field {
+    position: relative;
+    padding-right: 2.25rem;
+  }
+  /* A mouse keeps the browser's date parts to click and type in: the indicator is only the strip under the chevron. */
+  .date-input-field::-webkit-calendar-picker-indicator {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 2.25rem;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  /* A touch screen has no parts to aim at: a tap anywhere on the field opens the picker. An empty field shows the hint. */
+  @media (pointer: coarse) {
+    .date-input-field::-webkit-calendar-picker-indicator {
+      left: 0;
+      width: auto;
+    }
+    .date-input-hint {
+      display: flex;
+    }
+    .date-input-field[data-empty]::-webkit-datetime-edit {
+      opacity: 0;
+    }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    /* Focus and scrollIntoView stop clear of the sticky header (and a phone's toasts) at the top, and of the toasts at
+       the bottom from the sm breakpoint. */
+    scroll-padding-top: 5rem;
+    scroll-padding-bottom: 6rem;
+  }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--accent-soft);
+    color: var(--fg);
+  }
+}

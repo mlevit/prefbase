@@ -1,0 +1,17 @@
+# Bun settings for this workspace. Bun reads this file for every `bun install` in this directory.
+# This directory is its own workspace root, so the bunfig.toml of a parent directory does not apply here.
+# This file keeps the same policy as the bunfig.toml at the root of the repository that holds this directory today.
+#
+# ignoreScripts: no install script runs, not even for a package on bun's default trusted list.
+# Without it, bun runs `node-gyp rebuild` for better-sqlite3, because it has a binding.gyp. For that, bun fetches
+# the latest node-gyp with bunx, and node-gyp downloads the Node headers. Nothing pins either download.
+# better-sqlite3 ships prebuilt binaries, so the build does nothing.
+# A package that must build from source gets its own build step with a pinned tool.
+#
+# The Dockerfile copies this file and also passes --ignore-scripts.
+#
+# minimumReleaseAge: a new package version must be at least 7 days old (604800 seconds) before bun resolves it.
+# A poisoned release is usually found and pulled within days. Versions already in bun.lock stay as they are.
+[install]
+ignoreScripts = true
+minimumReleaseAge = 604800

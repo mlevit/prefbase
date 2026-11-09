@@ -1,0 +1,201 @@
+{
+  "name": "15-invalid-override",
+  "steps": [
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/hana/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "set": {
+            "font_size": 30,
+            "theme": "system"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"eNhMEf76Ff_SB-uks_lMRx\""
+        },
+        "body": {
+          "values": {
+            "font_size": 30,
+            "legacy_mode": false,
+            "tags": [],
+            "theme": "system"
+          },
+          "sources": {
+            "font_size": "user",
+            "legacy_mode": "default",
+            "tags": "default",
+            "theme": "user"
+          },
+          "meta": {},
+          "revision": 1
+        }
+      }
+    },
+    {
+      "before": [
+        {
+          "action": "publish_version",
+          "segment": "prefs",
+          "key": "font_size",
+          "definition": {
+            "type": "int",
+            "default": 14,
+            "constraints": {
+              "min": 8,
+              "max": 20
+            }
+          }
+        },
+        {
+          "action": "publish_version",
+          "segment": "prefs",
+          "key": "theme",
+          "definition": {
+            "type": "string",
+            "default": "light",
+            "constraints": {
+              "enum": [
+                "light",
+                "dark"
+              ]
+            },
+            "description": "Colour scheme"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/hana/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"h52gL1fFpjpo7NAkrFhRRu\"",
+          "Cache-Control": "no-cache"
+        },
+        "body": {
+          "values": {
+            "font_size": 14,
+            "legacy_mode": false,
+            "tags": [],
+            "theme": "light"
+          },
+          "sources": {
+            "font_size": "default",
+            "legacy_mode": "default",
+            "tags": "default",
+            "theme": "default"
+          },
+          "meta": {
+            "font_size": {
+              "invalid_override": true
+            },
+            "theme": {
+              "invalid_override": true
+            }
+          },
+          "revision": 1
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/hana/segments/prefs/explain/font_size",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "key": "font_size",
+          "state": "public",
+          "type": "int",
+          "default": 14,
+          "stored": 30,
+          "stored_valid": false,
+          "value": 14,
+          "source": "default"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/hana/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "set": {
+            "font_size": 30
+          }
+        }
+      },
+      "response": {
+        "status": 422,
+        "body": {
+          "error": "font_size: the value is out of range",
+          "code": "out_of_range",
+          "hint": "send int, from 8 to 20",
+          "key": "font_size",
+          "expected": "int, from 8 to 20"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/hana/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "set": {
+            "font_size": 16
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"KhqbrIRv3xrymc3OcXD6Qd\""
+        },
+        "body": {
+          "values": {
+            "font_size": 16,
+            "legacy_mode": false,
+            "tags": [],
+            "theme": "light"
+          },
+          "sources": {
+            "font_size": "user",
+            "legacy_mode": "default",
+            "tags": "default",
+            "theme": "default"
+          },
+          "meta": {
+            "theme": {
+              "invalid_override": true
+            }
+          },
+          "revision": 2
+        }
+      }
+    }
+  ]
+}

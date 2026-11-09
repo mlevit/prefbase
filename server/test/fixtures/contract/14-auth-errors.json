@@ -1,0 +1,188 @@
+{
+  "name": "14-auth-errors",
+  "steps": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/alice/segments/prefs",
+        "headers": {}
+      },
+      "response": {
+        "status": 401,
+        "body": {
+          "error": "/api/v1 needs a project token",
+          "code": "unauthorized",
+          "hint": "send Authorization: Bearer pbp_... with a live token of this project"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/alice/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer pbp_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      },
+      "response": {
+        "status": 401,
+        "body": {
+          "error": "the bearer token is not a live project token",
+          "code": "unauthorized",
+          "hint": "send Authorization: Bearer pbp_... with a live token of this project"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/alice/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{REVOKED_TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 401,
+        "body": {
+          "error": "the bearer token is not a live project token",
+          "code": "unauthorized",
+          "hint": "send Authorization: Bearer pbp_... with a live token of this project"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/alice/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{ADMIN_TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 401,
+        "body": {
+          "error": "the bearer token is not a live project token",
+          "code": "unauthorized",
+          "hint": "send Authorization: Bearer pbp_... with a live token of this project"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/alice/segments/prefs",
+        "headers": {
+          "Authorization": "Basic {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 401,
+        "body": {
+          "error": "the bearer token is not a live project token",
+          "code": "unauthorized",
+          "hint": "send Authorization: Bearer pbp_... with a live token of this project"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/alice/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{OTHER_TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 403,
+        "body": {
+          "error": "the token belongs to another project",
+          "code": "forbidden_project",
+          "hint": "use a token of the project in the path, or check the project key"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/other/users/alice/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "set": {
+            "theme": "light"
+          }
+        }
+      },
+      "response": {
+        "status": 403,
+        "body": {
+          "error": "the token belongs to another project",
+          "code": "forbidden_project",
+          "hint": "use a token of the project in the path, or check the project key"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/other/definitions",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 403,
+        "body": {
+          "error": "the token belongs to another project",
+          "code": "forbidden_project",
+          "hint": "use a token of the project in the path, or check the project key"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/nope/users/alice/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 403,
+        "body": {
+          "error": "the token belongs to another project",
+          "code": "forbidden_project",
+          "hint": "use a token of the project in the path, or check the project key"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/other/users/alice/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{OTHER_TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"DIDZfI-v_1hq54HAiasonj\"",
+          "Cache-Control": "no-cache"
+        },
+        "body": {
+          "values": {
+            "theme": "dark"
+          },
+          "sources": {
+            "theme": "default"
+          },
+          "meta": {},
+          "revision": 0
+        }
+      }
+    }
+  ]
+}

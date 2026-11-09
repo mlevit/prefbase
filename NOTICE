@@ -1,0 +1,25 @@
+Prefbase is released under the MIT License (see LICENSE).
+
+It builds on the open-source software below. Each package keeps its own licence, which `bun install` places in
+node_modules/<package>. The licences are those of the versions in bun.lock, read from the packages' own manifests.
+
+Runs inside the server and the admin UI (MIT licence):
+  hono, @hono/node-server        Web framework and its Node adapter
+  zod                            Schema validation
+  pino                           Logging
+  pg                             PostgreSQL driver
+  better-sqlite3                 SQLite driver
+  quickjs-emscripten-core, @jitl/quickjs-wasmfile-release-asyncify
+                                 The QuickJS JavaScript engine, compiled to WebAssembly, which runs a function preference
+                                 in a sandbox. QuickJS is by Fabrice Bellard and Charlie Gordon (MIT licence).
+  react, react-dom               The admin UI
+  @base-ui/react                 Unstyled UI parts of the admin UI
+
+Used to build, lint and test (not shipped in the container image):
+  vite, @vitejs/plugin-react, tailwindcss, @tailwindcss/vite                         MIT
+  vitest, jsdom, @testing-library/*                                                  MIT
+  eslint, typescript-eslint, eslint-plugin-react-hooks, eslint-plugin-jsx-a11y       MIT
+  typescript, puppeteer-core                                                         Apache License 2.0
+  axe-core                                                                           Mozilla Public License 2.0
+
+The Python SDK uses the Python standard library only. The Kotlin SDK uses the JDK's HttpURLConnection and org.json.

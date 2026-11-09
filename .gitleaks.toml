@@ -1,0 +1,12 @@
+# gitleaks config of the public repository: the default rules, plus the throwaway values that the tests use.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fixtures and tests use made-up tokens, passwords and keys"
+paths = [
+  '''(^|/)test/''',
+  '''(^|/)tests/''',
+  '''(^|/)fixtures/''',
+  '''\.test\.[a-z]+$''',
+]

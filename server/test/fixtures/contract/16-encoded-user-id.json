@@ -1,0 +1,86 @@
+{
+  "name": "16-encoded-user-id",
+  "steps": [
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/team%2Fa%20b%40example.com%3F%C3%A9/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "set": {
+            "theme": "dark"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"3q9bcWiQ7SyDI7ElWN1egY\""
+        },
+        "body": {
+          "values": {
+            "font_size": 14,
+            "legacy_mode": false,
+            "tags": [],
+            "theme": "dark"
+          },
+          "sources": {
+            "font_size": "default",
+            "legacy_mode": "default",
+            "tags": "default",
+            "theme": "user"
+          },
+          "meta": {},
+          "revision": 1
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/team%2Fa%20b%40example.com%3F%C3%A9/segments/prefs/explain/theme",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "key": "theme",
+          "state": "public",
+          "type": "string",
+          "default": "light",
+          "stored": "dark",
+          "stored_valid": true,
+          "value": "dark",
+          "source": "user"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/team/segments/prefs/explain/theme",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "key": "theme",
+          "state": "public",
+          "type": "string",
+          "default": "light",
+          "stored": null,
+          "stored_valid": null,
+          "value": "light",
+          "source": "default"
+        }
+      }
+    }
+  ]
+}

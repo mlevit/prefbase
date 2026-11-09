@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prefbase"
+version = "0.1.0"
+description = "Prefbase SDK for Python: typed preferences with a cache, a copy on disk and safe fallbacks"
+readme = "README.md"
+requires-python = ">=3.9"
+# No runtime dependency: the SDK uses the standard library only.
+dependencies = []
+classifiers = [
+  "Private :: Do Not Upload",
+  "Programming Language :: Python :: 3",
+  "Typing :: Typed",
+]
+
+[tool.setuptools]
+packages = ["prefbase"]
+
+[tool.setuptools.package-data]
+prefbase = ["py.typed"]

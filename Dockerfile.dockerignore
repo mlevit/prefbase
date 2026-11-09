@@ -1,0 +1,21 @@
+# The build context is the workspace root (this directory). Send only the root manifest, the lockfile, bunfig.toml,
+# every workspace manifest (the frozen install needs them), and the sources of the server and the admin UI.
+*
+!package.json
+!bun.lock
+!bunfig.toml
+!*/package.json
+!*/*/package.json
+!server/
+!ui/
+**/node_modules
+**/dist
+**/coverage
+**/.turbo
+**/.env
+**/*.db
+**/*.db-wal
+**/*.db-shm
+server/test
+ui/test
+ui/docs

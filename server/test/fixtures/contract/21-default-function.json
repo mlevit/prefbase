@@ -1,0 +1,320 @@
+{
+  "name": "21-default-function",
+  "steps": [
+    {
+      "before": [
+        {
+          "action": "create_preference",
+          "segment": "prefs",
+          "key": "greeting",
+          "definition": {
+            "type": "string",
+            "default": "hello",
+            "constraints": {
+              "maxLength": 20
+            },
+            "description": "The greeting on the home screen",
+            "functions": {
+              "default": {
+                "source": "async function run(ctx) { /* The golden files allow no host, so a fixed value stands in for an API's answer. */ return \"bonjour\"; }",
+                "ttlSeconds": 3600
+              }
+            }
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/carol/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"oT7V5uNmfGIyvtiCxbBXj-\"",
+          "Cache-Control": "no-cache"
+        },
+        "body": {
+          "values": {
+            "font_size": 14,
+            "greeting": "hello",
+            "legacy_mode": false,
+            "tags": [],
+            "theme": "light"
+          },
+          "sources": {
+            "font_size": "default",
+            "greeting": "default",
+            "legacy_mode": "default",
+            "tags": "default",
+            "theme": "default"
+          },
+          "meta": {},
+          "revision": 0
+        }
+      },
+      "capture": {
+        "etag": "headers.etag"
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/carol/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "If-None-Match": "{{etag}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"L906fndRzZQPu6eEuGCIv-\"",
+          "Cache-Control": "no-cache"
+        },
+        "body": {
+          "values": {
+            "font_size": 14,
+            "greeting": "bonjour",
+            "legacy_mode": false,
+            "tags": [],
+            "theme": "light"
+          },
+          "sources": {
+            "font_size": "default",
+            "greeting": "default",
+            "legacy_mode": "default",
+            "tags": "default",
+            "theme": "default"
+          },
+          "meta": {},
+          "revision": 0
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/carol/segments/prefs/explain/greeting",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "key": "greeting",
+          "state": "public",
+          "type": "string",
+          "default": "hello",
+          "stored": null,
+          "stored_valid": null,
+          "value": "bonjour",
+          "source": "default",
+          "functions": {
+            "default": {
+              "source": "function",
+              "fetchedAt": 1762400000000,
+              "ageMs": 0,
+              "stale": false,
+              "error": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/carol/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "set": {
+            "greeting": "salut"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"PfeuVd_DPtOGRpyydJoHeR\""
+        },
+        "body": {
+          "values": {
+            "font_size": 14,
+            "greeting": "salut",
+            "legacy_mode": false,
+            "tags": [],
+            "theme": "light"
+          },
+          "sources": {
+            "font_size": "default",
+            "greeting": "user",
+            "legacy_mode": "default",
+            "tags": "default",
+            "theme": "default"
+          },
+          "meta": {},
+          "revision": 1
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/carol/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "unset": [
+            "greeting"
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"VG2wKe395UU-ma1EnMnGzv\""
+        },
+        "body": {
+          "values": {
+            "font_size": 14,
+            "greeting": "bonjour",
+            "legacy_mode": false,
+            "tags": [],
+            "theme": "light"
+          },
+          "sources": {
+            "font_size": "default",
+            "greeting": "default",
+            "legacy_mode": "default",
+            "tags": "default",
+            "theme": "default"
+          },
+          "meta": {},
+          "revision": 2
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/definitions",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"PhoaDK53qMSZk_OdonYqrI\""
+        },
+        "body": {
+          "definition_version": 7,
+          "segments": [
+            {
+              "key": "prefs",
+              "scope": "user",
+              "preferences": [
+                {
+                  "key": "font_size",
+                  "state": "public",
+                  "version": 1,
+                  "type": "int",
+                  "nullable": false,
+                  "default": 14,
+                  "constraints": {
+                    "min": 8,
+                    "max": 40
+                  }
+                },
+                {
+                  "key": "greeting",
+                  "state": "public",
+                  "version": 1,
+                  "type": "string",
+                  "nullable": false,
+                  "default": "hello",
+                  "constraints": {
+                    "maxLength": 20
+                  },
+                  "description": "The greeting on the home screen"
+                },
+                {
+                  "key": "legacy_mode",
+                  "state": "public",
+                  "version": 1,
+                  "type": "bool",
+                  "nullable": false,
+                  "default": false
+                },
+                {
+                  "key": "tags",
+                  "state": "public",
+                  "version": 1,
+                  "type": "list",
+                  "element": {
+                    "type": "string"
+                  },
+                  "nullable": false,
+                  "default": [],
+                  "constraints": {
+                    "maxItems": 5
+                  }
+                },
+                {
+                  "key": "theme",
+                  "state": "public",
+                  "version": 1,
+                  "type": "string",
+                  "nullable": false,
+                  "default": "light",
+                  "constraints": {
+                    "enum": [
+                      "light",
+                      "dark",
+                      "system"
+                    ]
+                  },
+                  "description": "Colour scheme"
+                }
+              ]
+            },
+            {
+              "key": "site",
+              "scope": "project",
+              "preferences": [
+                {
+                  "key": "maintenance",
+                  "state": "public",
+                  "version": 1,
+                  "type": "bool",
+                  "nullable": false,
+                  "default": false
+                },
+                {
+                  "key": "motd",
+                  "state": "public",
+                  "version": 1,
+                  "type": "string",
+                  "nullable": true,
+                  "default": null,
+                  "constraints": {
+                    "maxLength": 200
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,549 @@
+{
+  "name": "19-options-function-error",
+  "steps": [
+    {
+      "before": [
+        {
+          "action": "create_preference",
+          "segment": "prefs",
+          "key": "genres",
+          "definition": {
+            "type": "list",
+            "element": {
+              "type": "string"
+            },
+            "default": [],
+            "constraints": {
+              "maxItems": 5
+            },
+            "description": "Genres to show",
+            "functions": {
+              "options": {
+                "source": "async function run(ctx) { /* The golden files allow no host, so this fetch is refused and the run fails. */ const r = await ctx.fetch(\"https://genres.example.com/v1/genres\"); return (await r.json()).map((g) => ({ value: g.id, label: g.name })); }",
+                "ttlSeconds": 3600,
+                "fallback": [
+                  {
+                    "value": "drama",
+                    "label": "Drama"
+                  },
+                  {
+                    "value": "comedy",
+                    "label": "Comedy"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/definitions",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"P43qrKYQPAZFkJa-wybFXB\""
+        },
+        "body": {
+          "definition_version": 7,
+          "segments": [
+            {
+              "key": "prefs",
+              "scope": "user",
+              "preferences": [
+                {
+                  "key": "font_size",
+                  "state": "public",
+                  "version": 1,
+                  "type": "int",
+                  "nullable": false,
+                  "default": 14,
+                  "constraints": {
+                    "min": 8,
+                    "max": 40
+                  }
+                },
+                {
+                  "key": "genres",
+                  "state": "public",
+                  "version": 1,
+                  "type": "list",
+                  "element": {
+                    "type": "string"
+                  },
+                  "nullable": false,
+                  "default": [],
+                  "constraints": {
+                    "maxItems": 5
+                  },
+                  "description": "Genres to show",
+                  "options": {
+                    "items": [
+                      {
+                        "value": "drama",
+                        "label": "Drama"
+                      },
+                      {
+                        "value": "comedy",
+                        "label": "Comedy"
+                      }
+                    ],
+                    "source": "fallback",
+                    "fetchedAt": null,
+                    "stale": false
+                  }
+                },
+                {
+                  "key": "legacy_mode",
+                  "state": "public",
+                  "version": 1,
+                  "type": "bool",
+                  "nullable": false,
+                  "default": false
+                },
+                {
+                  "key": "tags",
+                  "state": "public",
+                  "version": 1,
+                  "type": "list",
+                  "element": {
+                    "type": "string"
+                  },
+                  "nullable": false,
+                  "default": [],
+                  "constraints": {
+                    "maxItems": 5
+                  }
+                },
+                {
+                  "key": "theme",
+                  "state": "public",
+                  "version": 1,
+                  "type": "string",
+                  "nullable": false,
+                  "default": "light",
+                  "constraints": {
+                    "enum": [
+                      "light",
+                      "dark",
+                      "system"
+                    ]
+                  },
+                  "description": "Colour scheme"
+                }
+              ]
+            },
+            {
+              "key": "site",
+              "scope": "project",
+              "preferences": [
+                {
+                  "key": "maintenance",
+                  "state": "public",
+                  "version": 1,
+                  "type": "bool",
+                  "nullable": false,
+                  "default": false
+                },
+                {
+                  "key": "motd",
+                  "state": "public",
+                  "version": 1,
+                  "type": "string",
+                  "nullable": true,
+                  "default": null,
+                  "constraints": {
+                    "maxLength": 200
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/definitions",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"T_6VvGx6hT6n5BdEYB4aa5\""
+        },
+        "body": {
+          "definition_version": 7,
+          "segments": [
+            {
+              "key": "prefs",
+              "scope": "user",
+              "preferences": [
+                {
+                  "key": "font_size",
+                  "state": "public",
+                  "version": 1,
+                  "type": "int",
+                  "nullable": false,
+                  "default": 14,
+                  "constraints": {
+                    "min": 8,
+                    "max": 40
+                  }
+                },
+                {
+                  "key": "genres",
+                  "state": "public",
+                  "version": 1,
+                  "type": "list",
+                  "element": {
+                    "type": "string"
+                  },
+                  "nullable": false,
+                  "default": [],
+                  "constraints": {
+                    "maxItems": 5
+                  },
+                  "description": "Genres to show",
+                  "options": {
+                    "items": [
+                      {
+                        "value": "drama",
+                        "label": "Drama"
+                      },
+                      {
+                        "value": "comedy",
+                        "label": "Comedy"
+                      }
+                    ],
+                    "source": "function_error",
+                    "fetchedAt": null,
+                    "stale": false
+                  }
+                },
+                {
+                  "key": "legacy_mode",
+                  "state": "public",
+                  "version": 1,
+                  "type": "bool",
+                  "nullable": false,
+                  "default": false
+                },
+                {
+                  "key": "tags",
+                  "state": "public",
+                  "version": 1,
+                  "type": "list",
+                  "element": {
+                    "type": "string"
+                  },
+                  "nullable": false,
+                  "default": [],
+                  "constraints": {
+                    "maxItems": 5
+                  }
+                },
+                {
+                  "key": "theme",
+                  "state": "public",
+                  "version": 1,
+                  "type": "string",
+                  "nullable": false,
+                  "default": "light",
+                  "constraints": {
+                    "enum": [
+                      "light",
+                      "dark",
+                      "system"
+                    ]
+                  },
+                  "description": "Colour scheme"
+                }
+              ]
+            },
+            {
+              "key": "site",
+              "scope": "project",
+              "preferences": [
+                {
+                  "key": "maintenance",
+                  "state": "public",
+                  "version": 1,
+                  "type": "bool",
+                  "nullable": false,
+                  "default": false
+                },
+                {
+                  "key": "motd",
+                  "state": "public",
+                  "version": 1,
+                  "type": "string",
+                  "nullable": true,
+                  "default": null,
+                  "constraints": {
+                    "maxLength": 200
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/alice/segments/prefs/explain/genres",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "key": "genres",
+          "state": "public",
+          "type": "list",
+          "default": [],
+          "stored": null,
+          "stored_valid": null,
+          "value": [],
+          "source": "default",
+          "functions": {
+            "options": {
+              "source": "function_error",
+              "fetchedAt": null,
+              "ageMs": null,
+              "stale": false,
+              "error": "fetch_refused"
+            }
+          }
+        }
+      }
+    },
+    {
+      "before": [
+        {
+          "action": "function_result",
+          "segment": "prefs",
+          "key": "genres",
+          "kind": "options",
+          "value": [
+            {
+              "value": "drama",
+              "label": "Drama"
+            },
+            {
+              "value": "western",
+              "label": "Western"
+            }
+          ],
+          "fetchedAt": 1762392800000,
+          "expiresAt": 1762403600000,
+          "error": "fetch_refused"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/definitions",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"my5LBKVAN9ACtKiF0BtlsS\""
+        },
+        "body": {
+          "definition_version": 7,
+          "segments": [
+            {
+              "key": "prefs",
+              "scope": "user",
+              "preferences": [
+                {
+                  "key": "font_size",
+                  "state": "public",
+                  "version": 1,
+                  "type": "int",
+                  "nullable": false,
+                  "default": 14,
+                  "constraints": {
+                    "min": 8,
+                    "max": 40
+                  }
+                },
+                {
+                  "key": "genres",
+                  "state": "public",
+                  "version": 1,
+                  "type": "list",
+                  "element": {
+                    "type": "string"
+                  },
+                  "nullable": false,
+                  "default": [],
+                  "constraints": {
+                    "maxItems": 5
+                  },
+                  "description": "Genres to show",
+                  "options": {
+                    "items": [
+                      {
+                        "value": "drama",
+                        "label": "Drama"
+                      },
+                      {
+                        "value": "western",
+                        "label": "Western"
+                      }
+                    ],
+                    "source": "function_error",
+                    "fetchedAt": 1762392800000,
+                    "stale": true
+                  }
+                },
+                {
+                  "key": "legacy_mode",
+                  "state": "public",
+                  "version": 1,
+                  "type": "bool",
+                  "nullable": false,
+                  "default": false
+                },
+                {
+                  "key": "tags",
+                  "state": "public",
+                  "version": 1,
+                  "type": "list",
+                  "element": {
+                    "type": "string"
+                  },
+                  "nullable": false,
+                  "default": [],
+                  "constraints": {
+                    "maxItems": 5
+                  }
+                },
+                {
+                  "key": "theme",
+                  "state": "public",
+                  "version": 1,
+                  "type": "string",
+                  "nullable": false,
+                  "default": "light",
+                  "constraints": {
+                    "enum": [
+                      "light",
+                      "dark",
+                      "system"
+                    ]
+                  },
+                  "description": "Colour scheme"
+                }
+              ]
+            },
+            {
+              "key": "site",
+              "scope": "project",
+              "preferences": [
+                {
+                  "key": "maintenance",
+                  "state": "public",
+                  "version": 1,
+                  "type": "bool",
+                  "nullable": false,
+                  "default": false
+                },
+                {
+                  "key": "motd",
+                  "state": "public",
+                  "version": 1,
+                  "type": "string",
+                  "nullable": true,
+                  "default": null,
+                  "constraints": {
+                    "maxLength": 200
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/alice/segments/prefs/explain/genres",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "key": "genres",
+          "state": "public",
+          "type": "list",
+          "default": [],
+          "stored": null,
+          "stored_valid": null,
+          "value": [],
+          "source": "default",
+          "functions": {
+            "options": {
+              "source": "function_error",
+              "fetchedAt": 1762392800000,
+              "ageMs": 7200000,
+              "stale": true,
+              "error": "fetch_refused"
+            }
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/alice/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"TywOIkvS-vbEsyZUqi7ajX\"",
+          "Cache-Control": "no-cache"
+        },
+        "body": {
+          "values": {
+            "font_size": 14,
+            "genres": [],
+            "legacy_mode": false,
+            "tags": [],
+            "theme": "light"
+          },
+          "sources": {
+            "font_size": "default",
+            "genres": "default",
+            "legacy_mode": "default",
+            "tags": "default",
+            "theme": "default"
+          },
+          "meta": {},
+          "revision": 0
+        }
+      }
+    }
+  ]
+}

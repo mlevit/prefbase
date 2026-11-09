@@ -1,0 +1,152 @@
+{
+  "name": "07-unset-returns-default",
+  "steps": [
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/erin/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "set": {
+            "theme": "dark",
+            "font_size": 20
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"HeK6CfwRHf2gR0IBvEb8D6\""
+        },
+        "body": {
+          "values": {
+            "font_size": 20,
+            "legacy_mode": false,
+            "tags": [],
+            "theme": "dark"
+          },
+          "sources": {
+            "font_size": "user",
+            "legacy_mode": "default",
+            "tags": "default",
+            "theme": "user"
+          },
+          "meta": {},
+          "revision": 1
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/erin/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "unset": [
+            "theme"
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"bqFJivDKNd-HvWZTBKIFmc\""
+        },
+        "body": {
+          "values": {
+            "font_size": 20,
+            "legacy_mode": false,
+            "tags": [],
+            "theme": "light"
+          },
+          "sources": {
+            "font_size": "user",
+            "legacy_mode": "default",
+            "tags": "default",
+            "theme": "default"
+          },
+          "meta": {},
+          "revision": 2
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/erin/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"bqFJivDKNd-HvWZTBKIFmc\"",
+          "Cache-Control": "no-cache"
+        },
+        "body": {
+          "values": {
+            "font_size": 20,
+            "legacy_mode": false,
+            "tags": [],
+            "theme": "light"
+          },
+          "sources": {
+            "font_size": "user",
+            "legacy_mode": "default",
+            "tags": "default",
+            "theme": "default"
+          },
+          "meta": {},
+          "revision": 2
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/erin/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "set": {
+            "theme": "system"
+          },
+          "unset": [
+            "font_size"
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"vOQbtJQubJjgt14jxZWEe3\""
+        },
+        "body": {
+          "values": {
+            "font_size": 14,
+            "legacy_mode": false,
+            "tags": [],
+            "theme": "system"
+          },
+          "sources": {
+            "font_size": "default",
+            "legacy_mode": "default",
+            "tags": "default",
+            "theme": "user"
+          },
+          "meta": {},
+          "revision": 3
+        }
+      }
+    }
+  ]
+}

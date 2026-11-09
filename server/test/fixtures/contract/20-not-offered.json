@@ -1,0 +1,362 @@
+{
+  "name": "20-not-offered",
+  "steps": [
+    {
+      "before": [
+        {
+          "action": "create_preference",
+          "segment": "prefs",
+          "key": "genres",
+          "definition": {
+            "type": "list",
+            "element": {
+              "type": "string"
+            },
+            "default": [],
+            "constraints": {
+              "maxItems": 5
+            },
+            "description": "Genres to show",
+            "functions": {
+              "options": {
+                "source": "async function run(ctx) { /* The golden files allow no host, so a fixed list stands in for an API's answer. It no longer has comedy. */ return [{ value: \"drama\", label: \"Drama\" }, { value: \"western\", label: \"Western\" }]; }",
+                "ttlSeconds": 3600,
+                "fallback": [
+                  {
+                    "value": "drama",
+                    "label": "Drama"
+                  },
+                  {
+                    "value": "comedy",
+                    "label": "Comedy"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/alice/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "set": {
+            "genres": [
+              "comedy"
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"qDaOaU6oYkC0wWJ7RGsbmR\""
+        },
+        "body": {
+          "values": {
+            "font_size": 14,
+            "genres": [
+              "comedy"
+            ],
+            "legacy_mode": false,
+            "tags": [],
+            "theme": "light"
+          },
+          "sources": {
+            "font_size": "default",
+            "genres": "user",
+            "legacy_mode": "default",
+            "tags": "default",
+            "theme": "default"
+          },
+          "meta": {},
+          "revision": 1
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/alice/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"qDaOaU6oYkC0wWJ7RGsbmR\"",
+          "Cache-Control": "no-cache"
+        },
+        "body": {
+          "values": {
+            "font_size": 14,
+            "genres": [
+              "comedy"
+            ],
+            "legacy_mode": false,
+            "tags": [],
+            "theme": "light"
+          },
+          "sources": {
+            "font_size": "default",
+            "genres": "user",
+            "legacy_mode": "default",
+            "tags": "default",
+            "theme": "default"
+          },
+          "meta": {},
+          "revision": 1
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/alice/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"B-VeQ-_h12HCjzg-9luMuN\"",
+          "Cache-Control": "no-cache"
+        },
+        "body": {
+          "values": {
+            "font_size": 14,
+            "genres": [
+              "comedy"
+            ],
+            "legacy_mode": false,
+            "tags": [],
+            "theme": "light"
+          },
+          "sources": {
+            "font_size": "default",
+            "genres": "user",
+            "legacy_mode": "default",
+            "tags": "default",
+            "theme": "default"
+          },
+          "meta": {
+            "genres": {
+              "not_offered": true
+            }
+          },
+          "revision": 1
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/alice/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "set": {
+            "genres": [
+              "comedy",
+              "horror"
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 422,
+        "body": {
+          "error": "genres: the value is not one of the options on offer",
+          "code": "not_offered",
+          "hint": "read the project's definitions for the options of this preference, and send one of them",
+          "key": "genres",
+          "expected": "one of the options in the definitions"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/alice/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "set": {
+            "genres": [
+              "western",
+              "drama"
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"_MMZKhx3v5cbDRYLbpFih4\""
+        },
+        "body": {
+          "values": {
+            "font_size": 14,
+            "genres": [
+              "western",
+              "drama"
+            ],
+            "legacy_mode": false,
+            "tags": [],
+            "theme": "light"
+          },
+          "sources": {
+            "font_size": "default",
+            "genres": "user",
+            "legacy_mode": "default",
+            "tags": "default",
+            "theme": "default"
+          },
+          "meta": {},
+          "revision": 2
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/definitions",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"XdLoikdtXr1l_vuLTcnl7v\""
+        },
+        "body": {
+          "definition_version": 7,
+          "segments": [
+            {
+              "key": "prefs",
+              "scope": "user",
+              "preferences": [
+                {
+                  "key": "font_size",
+                  "state": "public",
+                  "version": 1,
+                  "type": "int",
+                  "nullable": false,
+                  "default": 14,
+                  "constraints": {
+                    "min": 8,
+                    "max": 40
+                  }
+                },
+                {
+                  "key": "genres",
+                  "state": "public",
+                  "version": 1,
+                  "type": "list",
+                  "element": {
+                    "type": "string"
+                  },
+                  "nullable": false,
+                  "default": [],
+                  "constraints": {
+                    "maxItems": 5
+                  },
+                  "description": "Genres to show",
+                  "options": {
+                    "items": [
+                      {
+                        "value": "drama",
+                        "label": "Drama"
+                      },
+                      {
+                        "value": "western",
+                        "label": "Western"
+                      }
+                    ],
+                    "source": "function",
+                    "fetchedAt": 1762400000000,
+                    "stale": false
+                  }
+                },
+                {
+                  "key": "legacy_mode",
+                  "state": "public",
+                  "version": 1,
+                  "type": "bool",
+                  "nullable": false,
+                  "default": false
+                },
+                {
+                  "key": "tags",
+                  "state": "public",
+                  "version": 1,
+                  "type": "list",
+                  "element": {
+                    "type": "string"
+                  },
+                  "nullable": false,
+                  "default": [],
+                  "constraints": {
+                    "maxItems": 5
+                  }
+                },
+                {
+                  "key": "theme",
+                  "state": "public",
+                  "version": 1,
+                  "type": "string",
+                  "nullable": false,
+                  "default": "light",
+                  "constraints": {
+                    "enum": [
+                      "light",
+                      "dark",
+                      "system"
+                    ]
+                  },
+                  "description": "Colour scheme"
+                }
+              ]
+            },
+            {
+              "key": "site",
+              "scope": "project",
+              "preferences": [
+                {
+                  "key": "maintenance",
+                  "state": "public",
+                  "version": 1,
+                  "type": "bool",
+                  "nullable": false,
+                  "default": false
+                },
+                {
+                  "key": "motd",
+                  "state": "public",
+                  "version": 1,
+                  "type": "string",
+                  "nullable": true,
+                  "default": null,
+                  "constraints": {
+                    "maxLength": 200
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

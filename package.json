@@ -1,0 +1,16 @@
+{
+  "name": "prefbase",
+  "private": true,
+  "workspaces": [
+    "cli",
+    "sdks/node",
+    "server",
+    "ui"
+  ],
+  "scripts": {
+    "build": "bun run --filter '*' build",
+    "lint": "bun run --filter '*' lint",
+    "test": "bun run --filter '*' test"
+  },
+  "packageManager": "bun@1.3.14"
+}

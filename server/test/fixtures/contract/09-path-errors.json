@@ -1,0 +1,208 @@
+{
+  "name": "09-path-errors",
+  "steps": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/alice/segments/site",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "this segment has one set of values for the whole project, so it takes no user",
+          "code": "user_not_allowed",
+          "hint": "leave out the user id for a project-scope segment"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/alice/segments/site",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "set": {
+            "maintenance": true
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "this segment has one set of values for the whole project, so it takes no user",
+          "code": "user_not_allowed",
+          "hint": "leave out the user id for a project-scope segment"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "this segment has values per user, so it needs a user id",
+          "code": "user_required",
+          "hint": "send the id of the user whose values to read or write"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "set": {
+            "theme": "dark"
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "this segment has values per user, so it needs a user id",
+          "code": "user_required",
+          "hint": "send the id of the user whose values to read or write"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/segments/prefs/explain/theme",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "this segment has values per user, so it needs a user id",
+          "code": "user_required",
+          "hint": "send the id of the user whose values to read or write"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 422,
+        "body": {
+          "error": "a user id is a string of 1 to 256 characters, with no NUL character",
+          "code": "invalid_user_id",
+          "hint": "send the calling app's own id for the user",
+          "expected": "a string of 1 to 256 characters, with no NUL character"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/a%00b/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 422,
+        "body": {
+          "error": "a user id is a string of 1 to 256 characters, with no NUL character",
+          "code": "invalid_user_id",
+          "hint": "send the calling app's own id for the user",
+          "expected": "a string of 1 to 256 characters, with no NUL character"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/alice/segments/nope",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 404,
+        "body": {
+          "error": "the project has no segment with this key",
+          "code": "segment_not_found",
+          "hint": "check the segment key"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/alice/segments/prefs/explain/nope",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 404,
+        "body": {
+          "error": "the segment serves no preference with this key",
+          "code": "preference_not_found",
+          "hint": "read the project's definitions for the keys of this segment",
+          "key": "nope"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/alice/segments/prefs/explain/beta",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 404,
+        "body": {
+          "error": "the segment serves no preference with this key",
+          "code": "preference_not_found",
+          "hint": "read the project's definitions for the keys of this segment",
+          "key": "beta"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/nothing",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 404,
+        "body": {
+          "error": "not found",
+          "code": "not_found",
+          "hint": "check the method and the path: GET /openapi.json lists every route"
+        }
+      }
+    }
+  ]
+}

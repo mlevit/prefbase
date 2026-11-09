@@ -1,0 +1,238 @@
+{
+  "name": "05-if-match",
+  "steps": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/carol/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"QCxlocARh3SO46gE673Nv0\"",
+          "Cache-Control": "no-cache"
+        },
+        "body": {
+          "values": {
+            "font_size": 14,
+            "legacy_mode": false,
+            "tags": [],
+            "theme": "light"
+          },
+          "sources": {
+            "font_size": "default",
+            "legacy_mode": "default",
+            "tags": "default",
+            "theme": "default"
+          },
+          "meta": {},
+          "revision": 0
+        }
+      },
+      "capture": {
+        "rev": "body.revision"
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/carol/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json",
+          "If-Match": "\"{{rev}}\""
+        },
+        "body": {
+          "set": {
+            "theme": "dark"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"3q9bcWiQ7SyDI7ElWN1egY\""
+        },
+        "body": {
+          "values": {
+            "font_size": 14,
+            "legacy_mode": false,
+            "tags": [],
+            "theme": "dark"
+          },
+          "sources": {
+            "font_size": "default",
+            "legacy_mode": "default",
+            "tags": "default",
+            "theme": "user"
+          },
+          "meta": {},
+          "revision": 1
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/carol/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json",
+          "If-Match": "\"{{rev}}\""
+        },
+        "body": {
+          "set": {
+            "theme": "system"
+          }
+        }
+      },
+      "response": {
+        "status": 412,
+        "body": {
+          "error": "the segment changed since the revision the caller read",
+          "code": "revision_mismatch",
+          "hint": "read the segment again, then retry the write with its revision",
+          "expected": "revision 1"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/carol/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"3q9bcWiQ7SyDI7ElWN1egY\"",
+          "Cache-Control": "no-cache"
+        },
+        "body": {
+          "values": {
+            "font_size": 14,
+            "legacy_mode": false,
+            "tags": [],
+            "theme": "dark"
+          },
+          "sources": {
+            "font_size": "default",
+            "legacy_mode": "default",
+            "tags": "default",
+            "theme": "user"
+          },
+          "meta": {},
+          "revision": 1
+        }
+      },
+      "capture": {
+        "rev": "body.revision"
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/carol/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json",
+          "If-Match": "\"{{rev}}\""
+        },
+        "body": {
+          "set": {
+            "theme": "system"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"G62A0ApWijsB-6-8m5qrU1\""
+        },
+        "body": {
+          "values": {
+            "font_size": 14,
+            "legacy_mode": false,
+            "tags": [],
+            "theme": "system"
+          },
+          "sources": {
+            "font_size": "default",
+            "legacy_mode": "default",
+            "tags": "default",
+            "theme": "user"
+          },
+          "meta": {},
+          "revision": 2
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/carol/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json",
+          "If-Match": "*"
+        },
+        "body": {
+          "set": {
+            "font_size": 16
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"nOkmtLooVKf77YcHy3pLUe\""
+        },
+        "body": {
+          "values": {
+            "font_size": 16,
+            "legacy_mode": false,
+            "tags": [],
+            "theme": "system"
+          },
+          "sources": {
+            "font_size": "user",
+            "legacy_mode": "default",
+            "tags": "default",
+            "theme": "user"
+          },
+          "meta": {},
+          "revision": 3
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/carol/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json",
+          "If-Match": "3"
+        },
+        "body": {
+          "set": {
+            "font_size": 17
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "If-Match is the revision from the last read, as a quoted whole number such as \"3\"",
+          "code": "invalid_request",
+          "hint": "send the body's revision in If-Match, not the ETag"
+        }
+      }
+    }
+  ]
+}

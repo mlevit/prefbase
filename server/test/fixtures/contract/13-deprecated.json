@@ -1,0 +1,281 @@
+{
+  "name": "13-deprecated",
+  "steps": [
+    {
+      "before": [
+        {
+          "action": "deprecate",
+          "segment": "prefs",
+          "key": "legacy_mode",
+          "since": 1762300000000,
+          "sunset": 1767225600000,
+          "replacedBy": {
+            "segment": "prefs",
+            "key": "theme"
+          }
+        },
+        {
+          "action": "deprecate",
+          "segment": "site",
+          "key": "maintenance",
+          "since": 1762300000000,
+          "sunset": null,
+          "replacedBy": null
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/gina/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"QDR-FpH500vJdSq-RRiQB4\"",
+          "Cache-Control": "no-cache"
+        },
+        "body": {
+          "values": {
+            "font_size": 14,
+            "legacy_mode": false,
+            "tags": [],
+            "theme": "light"
+          },
+          "sources": {
+            "font_size": "default",
+            "legacy_mode": "default",
+            "tags": "default",
+            "theme": "default"
+          },
+          "meta": {
+            "legacy_mode": {
+              "deprecated": {
+                "since": 1762300000000,
+                "sunset": 1767225600000,
+                "replacedBy": "prefs/theme"
+              }
+            }
+          },
+          "revision": 0
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/gina/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "set": {
+            "legacy_mode": true
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"VNgAIUzT4CF20efUCVIdsA\""
+        },
+        "body": {
+          "values": {
+            "font_size": 14,
+            "legacy_mode": true,
+            "tags": [],
+            "theme": "light"
+          },
+          "sources": {
+            "font_size": "default",
+            "legacy_mode": "user",
+            "tags": "default",
+            "theme": "default"
+          },
+          "meta": {
+            "legacy_mode": {
+              "deprecated": {
+                "since": 1762300000000,
+                "sunset": 1767225600000,
+                "replacedBy": "prefs/theme"
+              }
+            }
+          },
+          "revision": 1
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/segments/site",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"W4KBPdlqEgigDAHYkattbj\"",
+          "Cache-Control": "no-cache"
+        },
+        "body": {
+          "values": {
+            "maintenance": false,
+            "motd": null
+          },
+          "sources": {
+            "maintenance": "default",
+            "motd": "default"
+          },
+          "meta": {
+            "maintenance": {
+              "deprecated": {
+                "since": 1762300000000,
+                "sunset": null,
+                "replacedBy": null
+              }
+            }
+          },
+          "revision": 0
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/gina/segments/prefs/explain/legacy_mode",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "key": "legacy_mode",
+          "state": "deprecated",
+          "type": "bool",
+          "default": false,
+          "stored": true,
+          "stored_valid": true,
+          "value": true,
+          "source": "user"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/definitions",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"4nX0_96U7U63J8zIYzlMI8\"",
+          "Cache-Control": "no-cache"
+        },
+        "body": {
+          "definition_version": 6,
+          "segments": [
+            {
+              "key": "prefs",
+              "scope": "user",
+              "preferences": [
+                {
+                  "key": "font_size",
+                  "state": "public",
+                  "version": 1,
+                  "type": "int",
+                  "nullable": false,
+                  "default": 14,
+                  "constraints": {
+                    "min": 8,
+                    "max": 40
+                  }
+                },
+                {
+                  "key": "legacy_mode",
+                  "state": "deprecated",
+                  "version": 1,
+                  "type": "bool",
+                  "nullable": false,
+                  "default": false,
+                  "deprecated": {
+                    "since": 1762300000000,
+                    "sunset": 1767225600000,
+                    "replacedBy": "prefs/theme"
+                  }
+                },
+                {
+                  "key": "tags",
+                  "state": "public",
+                  "version": 1,
+                  "type": "list",
+                  "element": {
+                    "type": "string"
+                  },
+                  "nullable": false,
+                  "default": [],
+                  "constraints": {
+                    "maxItems": 5
+                  }
+                },
+                {
+                  "key": "theme",
+                  "state": "public",
+                  "version": 1,
+                  "type": "string",
+                  "nullable": false,
+                  "default": "light",
+                  "constraints": {
+                    "enum": [
+                      "light",
+                      "dark",
+                      "system"
+                    ]
+                  },
+                  "description": "Colour scheme"
+                }
+              ]
+            },
+            {
+              "key": "site",
+              "scope": "project",
+              "preferences": [
+                {
+                  "key": "maintenance",
+                  "state": "deprecated",
+                  "version": 1,
+                  "type": "bool",
+                  "nullable": false,
+                  "default": false,
+                  "deprecated": {
+                    "since": 1762300000000,
+                    "sunset": null,
+                    "replacedBy": null
+                  }
+                },
+                {
+                  "key": "motd",
+                  "state": "public",
+                  "version": 1,
+                  "type": "string",
+                  "nullable": true,
+                  "default": null,
+                  "constraints": {
+                    "maxLength": 200
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

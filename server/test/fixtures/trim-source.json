@@ -1,0 +1,17 @@
+[
+  { "name": "source with nothing to trim stays as it is", "input": "async function run(ctx) {\n  return 1;\n}", "expected": "async function run(ctx) {\n  return 1;\n}" },
+  { "name": "blank lines at the start", "input": "\n\nasync function run(ctx) {}", "expected": "async function run(ctx) {}" },
+  { "name": "blank lines at the end", "input": "async function run(ctx) {}\n\n\n", "expected": "async function run(ctx) {}" },
+  { "name": "blank lines at both ends", "input": "\n\nasync function run(ctx) {\n  return 1;\n}\n\n", "expected": "async function run(ctx) {\n  return 1;\n}" },
+  { "name": "blank lines of spaces and tabs at the start", "input": "  \n\t\n  \nasync function run(ctx) {}", "expected": "async function run(ctx) {}" },
+  { "name": "spaces and tabs at the end of the last line", "input": "async function run(ctx) {}  \t \n", "expected": "async function run(ctx) {}" },
+  { "name": "CRLF at both ends, CRLF inside kept", "input": "\r\n\r\nasync function run(ctx) {\r\n  return 1;\r\n}\r\n\r\n", "expected": "async function run(ctx) {\r\n  return 1;\r\n}" },
+  { "name": "an indented first line keeps its indent", "input": "\n\n    return 1;\n  done();\n", "expected": "    return 1;\n  done();" },
+  { "name": "blank lines before an indented first line", "input": "   \n   code();", "expected": "   code();" },
+  { "name": "an indented first line with no blank line before it", "input": "    code();\n", "expected": "    code();" },
+  { "name": "blank lines in the middle stay", "input": "a();\n\n\nb();\n", "expected": "a();\n\n\nb();" },
+  { "name": "a blank line with spaces in the middle stays", "input": "\na();\n  \nb();\n", "expected": "a();\n  \nb();" },
+  { "name": "only spaces", "input": "   ", "expected": "" },
+  { "name": "only newlines and spaces", "input": "\n \n\t\n", "expected": "" },
+  { "name": "the empty string", "input": "", "expected": "" }
+]

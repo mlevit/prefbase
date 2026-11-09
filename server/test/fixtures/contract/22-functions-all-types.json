@@ -1,0 +1,781 @@
+{
+  "name": "22-functions-all-types",
+  "steps": [
+    {
+      "before": [
+        {
+          "action": "create_preference",
+          "segment": "prefs",
+          "key": "labels",
+          "definition": {
+            "type": "map",
+            "element": {
+              "type": "string"
+            },
+            "default": {},
+            "constraints": {
+              "maxLength": 40,
+              "maxItems": 5
+            },
+            "description": "A label for each place",
+            "functions": {
+              "options": {
+                "source": "async function run(ctx) { /* The golden files allow no host, so a fixed list stands in for an API's answer. A map's options are its keys. It no longer has school. */ return [{ value: \"work\", label: \"Work\" }, { value: \"home\", label: \"Home\" }]; }",
+                "ttlSeconds": 3600,
+                "fallback": [
+                  {
+                    "value": "work",
+                    "label": "Work"
+                  },
+                  "school"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "action": "create_preference",
+          "segment": "prefs",
+          "key": "contacts",
+          "definition": {
+            "type": "list",
+            "element": {
+              "type": "object",
+              "fields": {
+                "id": {
+                  "type": "int",
+                  "required": true
+                },
+                "name": {
+                  "type": "string",
+                  "required": true
+                }
+              }
+            },
+            "default": [],
+            "constraints": {
+              "maxItems": 10
+            },
+            "description": "People to share with",
+            "functions": {
+              "options": {
+                "source": "async function run(ctx) { /* The golden files allow no host, so a fixed list stands in for an API's answer. An option of a list of objects is a whole object. It no longer has Cy. */ return [{ value: { id: 1, name: \"Ann\" }, label: \"Ann\" }, { value: { id: 2, name: \"Bob\" }, label: \"Bob\" }]; }",
+                "ttlSeconds": 3600,
+                "fallback": [
+                  {
+                    "value": {
+                      "id": 1,
+                      "name": "Ann"
+                    },
+                    "label": "Ann"
+                  },
+                  {
+                    "value": {
+                      "id": 3,
+                      "name": "Cy"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "action": "create_preference",
+          "segment": "prefs",
+          "key": "channels",
+          "definition": {
+            "type": "list",
+            "element": {
+              "type": "string"
+            },
+            "default": [],
+            "constraints": {
+              "maxItems": 5
+            },
+            "description": "Channels to show first",
+            "functions": {
+              "default": {
+                "source": "async function run(ctx) { /* The golden files allow no host, so a fixed list stands in for an API's answer. */ return [\"news\", \"sport\"]; }",
+                "ttlSeconds": 3600
+              }
+            }
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/dave/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "set": {
+            "labels": {
+              "school": "St Mary"
+            },
+            "contacts": [
+              {
+                "id": 3,
+                "name": "Cy"
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"LRjx5dRaKygmkYiJHbNUhY\""
+        },
+        "body": {
+          "values": {
+            "channels": [],
+            "contacts": [
+              {
+                "id": 3,
+                "name": "Cy"
+              }
+            ],
+            "font_size": 14,
+            "labels": {
+              "school": "St Mary"
+            },
+            "legacy_mode": false,
+            "tags": [],
+            "theme": "light"
+          },
+          "sources": {
+            "channels": "default",
+            "contacts": "user",
+            "font_size": "default",
+            "labels": "user",
+            "legacy_mode": "default",
+            "tags": "default",
+            "theme": "default"
+          },
+          "meta": {},
+          "revision": 1
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/definitions",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"QahDNrKBPDBTiRmpDPw-96\""
+        },
+        "body": {
+          "definition_version": 9,
+          "segments": [
+            {
+              "key": "prefs",
+              "scope": "user",
+              "preferences": [
+                {
+                  "key": "channels",
+                  "state": "public",
+                  "version": 1,
+                  "type": "list",
+                  "element": {
+                    "type": "string"
+                  },
+                  "nullable": false,
+                  "default": [],
+                  "constraints": {
+                    "maxItems": 5
+                  },
+                  "description": "Channels to show first"
+                },
+                {
+                  "key": "contacts",
+                  "state": "public",
+                  "version": 1,
+                  "type": "list",
+                  "element": {
+                    "type": "object",
+                    "fields": {
+                      "id": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "name": {
+                        "type": "string",
+                        "required": true
+                      }
+                    }
+                  },
+                  "nullable": false,
+                  "default": [],
+                  "constraints": {
+                    "maxItems": 10
+                  },
+                  "description": "People to share with",
+                  "options": {
+                    "items": [
+                      {
+                        "value": {
+                          "id": 1,
+                          "name": "Ann"
+                        },
+                        "label": "Ann"
+                      },
+                      {
+                        "value": {
+                          "id": 3,
+                          "name": "Cy"
+                        }
+                      }
+                    ],
+                    "source": "fallback",
+                    "fetchedAt": null,
+                    "stale": false
+                  }
+                },
+                {
+                  "key": "font_size",
+                  "state": "public",
+                  "version": 1,
+                  "type": "int",
+                  "nullable": false,
+                  "default": 14,
+                  "constraints": {
+                    "min": 8,
+                    "max": 40
+                  }
+                },
+                {
+                  "key": "labels",
+                  "state": "public",
+                  "version": 1,
+                  "type": "map",
+                  "element": {
+                    "type": "string"
+                  },
+                  "nullable": false,
+                  "default": {},
+                  "constraints": {
+                    "maxLength": 40,
+                    "maxItems": 5
+                  },
+                  "description": "A label for each place",
+                  "options": {
+                    "items": [
+                      {
+                        "value": "work",
+                        "label": "Work"
+                      },
+                      {
+                        "value": "school"
+                      }
+                    ],
+                    "source": "fallback",
+                    "fetchedAt": null,
+                    "stale": false
+                  }
+                },
+                {
+                  "key": "legacy_mode",
+                  "state": "public",
+                  "version": 1,
+                  "type": "bool",
+                  "nullable": false,
+                  "default": false
+                },
+                {
+                  "key": "tags",
+                  "state": "public",
+                  "version": 1,
+                  "type": "list",
+                  "element": {
+                    "type": "string"
+                  },
+                  "nullable": false,
+                  "default": [],
+                  "constraints": {
+                    "maxItems": 5
+                  }
+                },
+                {
+                  "key": "theme",
+                  "state": "public",
+                  "version": 1,
+                  "type": "string",
+                  "nullable": false,
+                  "default": "light",
+                  "constraints": {
+                    "enum": [
+                      "light",
+                      "dark",
+                      "system"
+                    ]
+                  },
+                  "description": "Colour scheme"
+                }
+              ]
+            },
+            {
+              "key": "site",
+              "scope": "project",
+              "preferences": [
+                {
+                  "key": "maintenance",
+                  "state": "public",
+                  "version": 1,
+                  "type": "bool",
+                  "nullable": false,
+                  "default": false
+                },
+                {
+                  "key": "motd",
+                  "state": "public",
+                  "version": 1,
+                  "type": "string",
+                  "nullable": true,
+                  "default": null,
+                  "constraints": {
+                    "maxLength": 200
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/dave/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"Q30lk_4m897HaaONehA2X-\"",
+          "Cache-Control": "no-cache"
+        },
+        "body": {
+          "values": {
+            "channels": [],
+            "contacts": [
+              {
+                "id": 3,
+                "name": "Cy"
+              }
+            ],
+            "font_size": 14,
+            "labels": {
+              "school": "St Mary"
+            },
+            "legacy_mode": false,
+            "tags": [],
+            "theme": "light"
+          },
+          "sources": {
+            "channels": "default",
+            "contacts": "user",
+            "font_size": "default",
+            "labels": "user",
+            "legacy_mode": "default",
+            "tags": "default",
+            "theme": "default"
+          },
+          "meta": {
+            "contacts": {
+              "not_offered": true
+            },
+            "labels": {
+              "not_offered": true
+            }
+          },
+          "revision": 1
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/erin/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"f5UnLtVZ8W3-CL82RBN51N\"",
+          "Cache-Control": "no-cache"
+        },
+        "body": {
+          "values": {
+            "channels": [
+              "news",
+              "sport"
+            ],
+            "contacts": [],
+            "font_size": 14,
+            "labels": {},
+            "legacy_mode": false,
+            "tags": [],
+            "theme": "light"
+          },
+          "sources": {
+            "channels": "default",
+            "contacts": "default",
+            "font_size": "default",
+            "labels": "default",
+            "legacy_mode": "default",
+            "tags": "default",
+            "theme": "default"
+          },
+          "meta": {},
+          "revision": 0
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/dave/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "set": {
+            "labels": {
+              "school": "St Mary",
+              "gym": "Gold"
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 422,
+        "body": {
+          "error": "labels: the value is not one of the options on offer",
+          "code": "not_offered",
+          "hint": "read the project's definitions for the options of this preference, and send one of them",
+          "key": "labels",
+          "expected": "one of the options in the definitions"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/dave/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "set": {
+            "contacts": [
+              {
+                "id": 3,
+                "name": "Cy"
+              },
+              {
+                "id": 4,
+                "name": "Dee"
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 422,
+        "body": {
+          "error": "contacts: the value is not one of the options on offer",
+          "code": "not_offered",
+          "hint": "read the project's definitions for the options of this preference, and send one of them",
+          "key": "contacts",
+          "expected": "one of the options in the definitions"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/dave/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "set": {
+            "labels": {
+              "school": "Hill",
+              "work": "Acme"
+            },
+            "contacts": [
+              {
+                "name": "Bob",
+                "id": 2
+              },
+              {
+                "id": 3,
+                "name": "Cy"
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"JGaOmyj4o5-cwXQ4Lr6dH0\""
+        },
+        "body": {
+          "values": {
+            "channels": [
+              "news",
+              "sport"
+            ],
+            "contacts": [
+              {
+                "name": "Bob",
+                "id": 2
+              },
+              {
+                "id": 3,
+                "name": "Cy"
+              }
+            ],
+            "font_size": 14,
+            "labels": {
+              "school": "Hill",
+              "work": "Acme"
+            },
+            "legacy_mode": false,
+            "tags": [],
+            "theme": "light"
+          },
+          "sources": {
+            "channels": "default",
+            "contacts": "user",
+            "font_size": "default",
+            "labels": "user",
+            "legacy_mode": "default",
+            "tags": "default",
+            "theme": "default"
+          },
+          "meta": {
+            "contacts": {
+              "not_offered": true
+            },
+            "labels": {
+              "not_offered": true
+            }
+          },
+          "revision": 2
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/definitions",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"cyh-14YR_Egpr1JQcAhPBS\""
+        },
+        "body": {
+          "definition_version": 9,
+          "segments": [
+            {
+              "key": "prefs",
+              "scope": "user",
+              "preferences": [
+                {
+                  "key": "channels",
+                  "state": "public",
+                  "version": 1,
+                  "type": "list",
+                  "element": {
+                    "type": "string"
+                  },
+                  "nullable": false,
+                  "default": [],
+                  "constraints": {
+                    "maxItems": 5
+                  },
+                  "description": "Channels to show first"
+                },
+                {
+                  "key": "contacts",
+                  "state": "public",
+                  "version": 1,
+                  "type": "list",
+                  "element": {
+                    "type": "object",
+                    "fields": {
+                      "id": {
+                        "type": "int",
+                        "required": true
+                      },
+                      "name": {
+                        "type": "string",
+                        "required": true
+                      }
+                    }
+                  },
+                  "nullable": false,
+                  "default": [],
+                  "constraints": {
+                    "maxItems": 10
+                  },
+                  "description": "People to share with",
+                  "options": {
+                    "items": [
+                      {
+                        "value": {
+                          "id": 1,
+                          "name": "Ann"
+                        },
+                        "label": "Ann"
+                      },
+                      {
+                        "value": {
+                          "id": 2,
+                          "name": "Bob"
+                        },
+                        "label": "Bob"
+                      }
+                    ],
+                    "source": "function",
+                    "fetchedAt": 1762400000000,
+                    "stale": false
+                  }
+                },
+                {
+                  "key": "font_size",
+                  "state": "public",
+                  "version": 1,
+                  "type": "int",
+                  "nullable": false,
+                  "default": 14,
+                  "constraints": {
+                    "min": 8,
+                    "max": 40
+                  }
+                },
+                {
+                  "key": "labels",
+                  "state": "public",
+                  "version": 1,
+                  "type": "map",
+                  "element": {
+                    "type": "string"
+                  },
+                  "nullable": false,
+                  "default": {},
+                  "constraints": {
+                    "maxLength": 40,
+                    "maxItems": 5
+                  },
+                  "description": "A label for each place",
+                  "options": {
+                    "items": [
+                      {
+                        "value": "work",
+                        "label": "Work"
+                      },
+                      {
+                        "value": "home",
+                        "label": "Home"
+                      }
+                    ],
+                    "source": "function",
+                    "fetchedAt": 1762400000000,
+                    "stale": false
+                  }
+                },
+                {
+                  "key": "legacy_mode",
+                  "state": "public",
+                  "version": 1,
+                  "type": "bool",
+                  "nullable": false,
+                  "default": false
+                },
+                {
+                  "key": "tags",
+                  "state": "public",
+                  "version": 1,
+                  "type": "list",
+                  "element": {
+                    "type": "string"
+                  },
+                  "nullable": false,
+                  "default": [],
+                  "constraints": {
+                    "maxItems": 5
+                  }
+                },
+                {
+                  "key": "theme",
+                  "state": "public",
+                  "version": 1,
+                  "type": "string",
+                  "nullable": false,
+                  "default": "light",
+                  "constraints": {
+                    "enum": [
+                      "light",
+                      "dark",
+                      "system"
+                    ]
+                  },
+                  "description": "Colour scheme"
+                }
+              ]
+            },
+            {
+              "key": "site",
+              "scope": "project",
+              "preferences": [
+                {
+                  "key": "maintenance",
+                  "state": "public",
+                  "version": 1,
+                  "type": "bool",
+                  "nullable": false,
+                  "default": false
+                },
+                {
+                  "key": "motd",
+                  "state": "public",
+                  "version": 1,
+                  "type": "string",
+                  "nullable": true,
+                  "default": null,
+                  "constraints": {
+                    "maxLength": 200
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

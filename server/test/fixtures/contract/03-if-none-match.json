@@ -1,0 +1,211 @@
+{
+  "name": "03-if-none-match",
+  "steps": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/alice/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"QCxlocARh3SO46gE673Nv0\"",
+          "Cache-Control": "no-cache"
+        },
+        "body": {
+          "values": {
+            "font_size": 14,
+            "legacy_mode": false,
+            "tags": [],
+            "theme": "light"
+          },
+          "sources": {
+            "font_size": "default",
+            "legacy_mode": "default",
+            "tags": "default",
+            "theme": "default"
+          },
+          "meta": {},
+          "revision": 0
+        }
+      },
+      "capture": {
+        "etag": "headers.etag"
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/alice/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "If-None-Match": "{{etag}}"
+        }
+      },
+      "response": {
+        "status": 304,
+        "headers": {
+          "ETag": "\"QCxlocARh3SO46gE673Nv0\"",
+          "Cache-Control": "no-cache"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/alice/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "If-None-Match": "W/{{etag}}"
+        }
+      },
+      "response": {
+        "status": 304,
+        "headers": {
+          "ETag": "\"QCxlocARh3SO46gE673Nv0\"",
+          "Cache-Control": "no-cache"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/alice/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "If-None-Match": "\"no-such-tag\", {{etag}}"
+        }
+      },
+      "response": {
+        "status": 304,
+        "headers": {
+          "ETag": "\"QCxlocARh3SO46gE673Nv0\"",
+          "Cache-Control": "no-cache"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/alice/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "If-None-Match": "*"
+        }
+      },
+      "response": {
+        "status": 304,
+        "headers": {
+          "ETag": "\"QCxlocARh3SO46gE673Nv0\"",
+          "Cache-Control": "no-cache"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/alice/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "If-None-Match": "\"no-such-tag\""
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"QCxlocARh3SO46gE673Nv0\"",
+          "Cache-Control": "no-cache"
+        },
+        "body": {
+          "values": {
+            "font_size": 14,
+            "legacy_mode": false,
+            "tags": [],
+            "theme": "light"
+          },
+          "sources": {
+            "font_size": "default",
+            "legacy_mode": "default",
+            "tags": "default",
+            "theme": "default"
+          },
+          "meta": {},
+          "revision": 0
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/projects/demo/users/alice/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "set": {
+            "theme": "dark"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"3q9bcWiQ7SyDI7ElWN1egY\""
+        },
+        "body": {
+          "values": {
+            "font_size": 14,
+            "legacy_mode": false,
+            "tags": [],
+            "theme": "dark"
+          },
+          "sources": {
+            "font_size": "default",
+            "legacy_mode": "default",
+            "tags": "default",
+            "theme": "user"
+          },
+          "meta": {},
+          "revision": 1
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects/demo/users/alice/segments/prefs",
+        "headers": {
+          "Authorization": "Bearer {{TOKEN}}",
+          "If-None-Match": "{{etag}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "ETag": "\"3q9bcWiQ7SyDI7ElWN1egY\"",
+          "Cache-Control": "no-cache"
+        },
+        "body": {
+          "values": {
+            "font_size": 14,
+            "legacy_mode": false,
+            "tags": [],
+            "theme": "dark"
+          },
+          "sources": {
+            "font_size": "default",
+            "legacy_mode": "default",
+            "tags": "default",
+            "theme": "user"
+          },
+          "meta": {},
+          "revision": 1
+        }
+      }
+    }
+  ]
+}
