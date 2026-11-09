@@ -11,7 +11,7 @@ export interface DefinitionFileDeps {
   now: () => number;
 }
 
-// ---- Schemas: the file, the plan and the apply. prefbase/CLAUDE.md, "Definition files", describes each field. ----
+// ---- Schemas: the file, the plan and the apply. The upstream design notes, "Definition files", describes each field. ----
 
 const Millis = z.number().int().describe("Milliseconds since the epoch");
 const State = z.enum(["draft", "public", "deprecated", "retired"]);

@@ -25,7 +25,7 @@ export interface AppDeps {
   config: Config;
   /** The clock. Tests pass their own. */
   now?: () => number;
-  /** Tests only: replaces the write of a read's usage ("Usage" in prefbase/CLAUDE.md), to make it fail or wait. */
+  /** Tests only: replaces the write of a read's usage ("Usage" in the upstream design notes), to make it fail or wait. */
   recordRead?: V1Deps["recordRead"];
   /**
    * Tests only: gets each task that runs after its answer (the usage write of a read, a function refresh), so a test

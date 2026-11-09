@@ -8,7 +8,7 @@ import { harness, ORIGIN, T0, type Harness } from "./http-helpers.js";
 import { seedDemo } from "./v1-seed.js";
 
 /**
- * Replays the golden contract files (`prefbase/CLAUDE.md`, "Golden contract files") against `createApp` on a fresh,
+ * Replays the golden contract files (the upstream design notes, "Golden contract files") against `createApp` on a fresh,
  * seeded database, on each dialect, and fails on any difference. `PREFBASE_WRITE_GOLDEN=1` rewrites each file from
  * what the server answers on SQLite. Postgres still compares, so the same run also checks that both agree.
  */

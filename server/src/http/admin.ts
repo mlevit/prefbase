@@ -83,7 +83,7 @@ const Ttl = z.number().int().optional().describe("How long a result stays fresh,
 const OptionItem = z
   .unknown()
   .describe("A bare scalar, or { value, label }. An object option of a list of objects is always { value: { ... }, label }. The server checks each item against the type");
-/** The functions of a definition (prefbase/CLAUDE.md, "Functions"). The domain checks them in full. */
+/** The functions of a definition (the upstream design notes, "Functions"). The domain checks them in full. */
 export const Functions = z
   .strictObject({
     options: z

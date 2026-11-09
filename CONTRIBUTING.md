@@ -24,7 +24,6 @@ Run from this folder (it is a bun workspace root).
   0 errors.
 - `scripts/with-postgres.sh bun run --cwd server test` runs the server tests on SQLite **and** a throwaway Postgres
   (Docker). Run it for any change to SQL, a migration or a domain function.
-- `scripts/check-self-contained.sh` checks that no file names the repository that hosts this copy.
 - Boot a built server: `PREFBASE_DATABASE_URL=sqlite:/tmp/prefbase.db PREFBASE_PORT=<free port> node server/dist/main.js`.
 
 ## Rules for changing the code

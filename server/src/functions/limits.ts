@@ -1,5 +1,5 @@
 /**
- * The limits of one function run (prefbase/CLAUDE.md, "Functions"). The definition limits (source size, TTL, options
+ * The limits of one function run (the upstream design notes, "Functions"). The definition limits (source size, TTL, options
  * size) are in `domain/functions.ts`, because the domain checks them when a definition is saved.
  */
 export interface RunLimits {

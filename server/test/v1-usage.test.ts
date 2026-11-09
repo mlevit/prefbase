@@ -6,7 +6,7 @@ import { freshDb, TARGETS } from "./helpers.js";
 import { expectError, harness, json, T0 } from "./http-helpers.js";
 import { seedDemo, type SeedTokens } from "./v1-seed.js";
 
-// What a read through /api/v1 leaves in the usage tables ("Usage" in prefbase/CLAUDE.md).
+// What a read through /api/v1 leaves in the usage tables ("Usage" in the upstream design notes).
 
 const USER = "/api/v1/projects/demo/users/alice/segments/prefs";
 const SITE = "/api/v1/projects/demo/segments/site";

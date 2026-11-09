@@ -182,7 +182,7 @@ export async function publishRevision(db: Db, input: PreferenceAddress, ctx: Cha
 
 /**
  * The steps of `publishRevision`, inside the caller's transaction. `migrationRunId`: a migration run has rewritten the
- * stored values in this transaction, so a migrating change publishes too ("Migrations of stored values" in prefbase/CLAUDE.md).
+ * stored values in this transaction, so a migrating change publishes too ("Migrations of stored values" in the upstream design notes).
  */
 export async function publishRevisionIn(tx: Queryable, input: PreferenceAddress, ctx: ChangeContext, options: { migrationRunId?: string } = {}): Promise<PublishedRevision> {
   const t = (ctx.now ?? Date.now)();

@@ -10,7 +10,7 @@ export interface MigrationDeps {
   now: () => number;
 }
 
-// ---- Schemas. prefbase/CLAUDE.md, "Migrations of stored values", describes each field. ----
+// ---- Schemas. The upstream design notes, "Migrations of stored values", describes each field. ----
 
 const Millis = z.number().int().describe("Milliseconds since the epoch");
 /** A converter: declarative data. The domain checks that its kind fits the change. */

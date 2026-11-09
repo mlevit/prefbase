@@ -171,7 +171,7 @@ for (const target of TARGETS) {
     });
 
     it("gives a client with a stale revision the new revision in a 200, never a 304, after a write and its undo", async () => {
-      // The ETag hashes the whole body, the revision included (prefbase/CLAUDE.md, "The /api/v1 headers").
+      // The ETag hashes the whole body, the revision included (the upstream design notes, "The /api/v1 headers").
       const h = harness(db());
       const first = await h.call("GET", USER, { token: tokens.TOKEN });
       const etag = first.headers.get("etag") ?? "";

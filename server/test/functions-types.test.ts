@@ -19,7 +19,7 @@ import {
 import { freshDb, TARGETS } from "./helpers.js";
 
 /**
- * Functions on every type (prefbase/CLAUDE.md, "Functions", "What an option is"). One case per type: the definition
+ * Functions on every type (the upstream design notes, "Functions", "What an option is"). One case per type: the definition
  * checks of both functions, the checks of a result, `isOffered`, and the write rule in a user-scope and a project-scope
  * segment. The domain runs no code, so these tests need no runner: the fallback stands in for a result.
  */

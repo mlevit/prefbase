@@ -29,7 +29,7 @@ import type { TestTarget } from "./PreferenceSheets.js";
 
 /**
  * The function screens, loaded on demand: the code editor of the preference form, the test run, and the Functions card
- * of the preference page. prefbase/CLAUDE.md, "Functions", has the server's rules.
+ * of the preference page. The upstream design notes, "Functions", has the server's rules.
  */
 
 const KINDS: FunctionKind[] = ["options", "default"];

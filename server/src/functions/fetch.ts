@@ -1,6 +1,6 @@
 /**
  * `ctx.fetch`: the only door from a function to the network. The runner calls `hostFetch` for each request the guest
- * makes. The rules (prefbase/CLAUDE.md, "ctx.fetch"):
+ * makes. The rules (the upstream design notes, "ctx.fetch"):
  * - The host and port must be on the allowlist (`PREFBASE_FUNCTION_ALLOWED_HOSTS`). An empty list allows nothing.
  *   The match is on the name as written in the URL, so `localhost` does not match a listed `127.0.0.1`.
  * - The name is resolved once, and the request connects to that address. There is no second lookup, so a DNS answer

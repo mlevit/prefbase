@@ -6,7 +6,7 @@ import { PrefbaseError, type ErrorCode } from "../domain/errors.js";
 /** The JSON body of every 4xx answer. A 5xx answer is always `{ error: "internal error", code: "internal" }`. */
 export const ErrorBody = z.object({
   error: z.string().describe("What went wrong. It never repeats a value, a token or a password."),
-  code: z.string().describe("A machine-readable code. prefbase/CLAUDE.md lists each one."),
+  code: z.string().describe("A machine-readable code. The upstream design notes lists each one."),
   key: z.string().optional(),
   expected: z.string().optional(),
   hint: z.string().describe("One line that says what to do."),

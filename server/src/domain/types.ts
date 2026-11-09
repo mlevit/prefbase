@@ -43,12 +43,12 @@ export interface PreferenceDefinition {
   default: JsonValue;
   constraints?: Constraints;
   description?: string;
-  /** Code that computes the allowed values and the default (prefbase/CLAUDE.md, "Functions"). */
+  /** Code that computes the allowed values and the default (the upstream design notes, "Functions"). */
   functions?: PreferenceFunctions;
 }
 
 /**
- * A value an options function offers, by type (prefbase/CLAUDE.md, "Functions", "What an option is"): a whole scalar
+ * A value an options function offers, by type (the upstream design notes, "Functions", "What an option is"): a whole scalar
  * value, one item of a list (a scalar, or an object of the element's fields), or one key of a map (a string).
  */
 export type OptionValue = string | number | boolean | { [key: string]: JsonValue };

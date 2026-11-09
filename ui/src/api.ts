@@ -47,7 +47,7 @@ export interface Constraints {
 export type OptionScalar = string | number | boolean;
 
 /**
- * A value an options function offers (prefbase/CLAUDE.md, "What an option is"): a scalar's whole value, a list's item
+ * A value an options function offers (the upstream design notes, "What an option is"): a scalar's whole value, a list's item
  * (a scalar or a whole object), or a map's key.
  */
 export type OptionValue = OptionScalar | Record<string, unknown>;

@@ -230,7 +230,7 @@ describe("ctx.fetch", () => {
     expect(r.fetches[0]?.bytes).toBeGreaterThan(900_000);
     expect(r.fetches[0]?.bytes).toBeLessThanOrEqual(RUN_LIMITS.responseBytes);
     // Measured 2026-11-07 on a development machine, as CPU time: 38 to 47 ms, and up to 76 ms while the whole workspace
-    // ran its tests. The limit is 250 ms (prefbase/CLAUDE.md, "Why 250 ms").
+    // ran its tests. The limit is 250 ms (the upstream design notes, "Why 250 ms").
     expect(r.outcome).toEqual({ ok: true, value: 11_000 });
   });
 });

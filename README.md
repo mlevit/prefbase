@@ -43,6 +43,7 @@ PREFBASE_DATABASE_URL=sqlite:./prefbase.db node server/dist/main.js     # listen
    ```json
    {
      "project": "myapp",
+     "definition_version": 0,
      "segments": [
        {
          "key": "settings",
@@ -57,6 +58,7 @@ PREFBASE_DATABASE_URL=sqlite:./prefbase.db node server/dist/main.js     # listen
    ```
 
    ```sh
+   alias prefbase='node cli/dist/main.js'                       # until the CLI is on npm, run it from this folder
    export PREFBASE_URL=http://127.0.0.1:8841 PREFBASE_ADMIN_TOKEN=<the pba_ token>
    prefbase apply prefbase.json --create-project              # the dry run: each change and a plan hash
    prefbase apply prefbase.json --create-project --confirm <hash>
@@ -102,6 +104,5 @@ The server, the admin UI, the CLI and the three SDKs work together and have test
 - `bun run build`, `bun run lint` and `bun run test` run that script in every workspace. The tests run on SQLite.
 - `scripts/with-postgres.sh <command>` runs a command with a throwaway Postgres in Docker. Run the `test` script
   through it, and the tests run on Postgres too.
-- `scripts/check-self-contained.sh` checks that no file names the repository that hosts this copy today.
 - The folders: `server/` (the API and the domain), `ui/` (the admin UI), `cli/`, and `sdks/node`, `sdks/python` and
   `sdks/kotlin`.

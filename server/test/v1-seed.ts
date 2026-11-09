@@ -20,7 +20,7 @@ export interface SeedTokens {
 const ctx = { actor: "admin:seed", now: () => T0 };
 
 /**
- * The world of the /api/v1 tests and of the golden contract files (`prefbase/CLAUDE.md`, "Golden contract files"):
+ * The world of the /api/v1 tests and of the golden contract files (the upstream design notes, "Golden contract files"):
  * - Project `demo`:
  *   - Segment `prefs` (scope `user`): `theme` (string: light, dark or system; default light), `font_size` (int 8 to 40,
  *     default 14), `tags` (list of strings, at most 5, default []), `legacy_mode` (bool, default false), and the draft

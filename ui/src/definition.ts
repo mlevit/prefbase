@@ -39,7 +39,7 @@ export interface OptionRow {
 
 /**
  * What one option of the form's type is, as the fallback rows edit it. It follows the server's `optionSlot`
- * (prefbase/CLAUDE.md, "What an option is"):
+ * (the upstream design notes, "What an option is"):
  * - `text`: an int, double or string, or an item of a list of one. Typed as text.
  * - `bool`: a bool, or an item of a list of bools. Two toggles, True and False.
  * - `key`: a key of a map. Typed as text.

@@ -572,7 +572,7 @@ export const s = {
     max: "Maximum",
     enum: "Allowed values",
     enumHelp: "One value per line. Leave empty to allow any value.",
-    // The allowed values by type: a list's options are items, a map's are keys (prefbase/CLAUDE.md, "What an option is").
+    // The allowed values by type: a list's options are items, a map's are keys (the upstream design notes, "What an option is").
     allowed: (type: "int" | "double" | "string" | "bool" | "list" | "map") => (type === "list" ? "Allowed items" : type === "map" ? "Allowed keys" : "Allowed values"),
     // The fixed choice where a type has no fixed list: a bool, a list of bools or objects, and a map's keys.
     anyAllowed: (type: "int" | "double" | "string" | "bool" | "list" | "map") => (type === "list" ? "Any item" : type === "map" ? "Any key" : "Any value"),

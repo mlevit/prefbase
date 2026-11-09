@@ -1,7 +1,7 @@
 /**
  * Options and default functions: the definition rules, the checks of a result, the audit form, the guard, and the
  * cache of results (`function_result`). The runner and the refresh engine are in `src/functions/`: the domain never
- * runs code. prefbase/CLAUDE.md, "Functions", describes the whole feature.
+ * runs code. The upstream design notes, "Functions", describes the whole feature.
  */
 import { createHash } from "node:crypto";
 import type { Queryable } from "../db/types.js";
@@ -128,7 +128,7 @@ export function itemsOf(list: readonly (string | number | boolean | OptionItem)[
 }
 
 /**
- * The part of a value that options constrain (prefbase/CLAUDE.md, "Functions", "What an option is"):
+ * The part of a value that options constrain (the upstream design notes, "Functions", "What an option is"):
  * - `value`: an int, double, string or bool. An option is a whole value.
  * - `item`: a list. An option is one item: a scalar, or a whole object of the element's fields.
  * - `key`: a map. An option is one key. Each entry's value still follows the element and the constraints.

@@ -1,6 +1,6 @@
 """A replay server for the golden contract files (``server/test/fixtures/contract/*.json``).
 
-The format is in ``prefbase/CLAUDE.md``, "Golden contract files". It serves one file: each request that arrives must
+The format is in `the upstream design notes`, "Golden contract files". It serves one file: each request that arrives must
 match the next step, and the answer is the recorded response. A request that differs is written to ``problems``, and
 the server still sends the recorded answer, so the replay goes on and the test reports every difference at the end.
 

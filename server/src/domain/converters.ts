@@ -10,7 +10,7 @@ export type OnFail = (typeof ON_FAIL)[number];
 
 /**
  * A converter: declarative data, never code. It turns a stored value of the old definition into one of the new.
- * prefbase/CLAUDE.md, "Converters", describes each kind.
+ * the upstream design notes, "Converters", describes each kind.
  */
 export interface Converter {
   kind: ConverterKind;

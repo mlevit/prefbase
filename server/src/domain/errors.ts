@@ -1,4 +1,4 @@
-/** Every machine-readable error code the domain raises. `prefbase/CLAUDE.md` lists each with its status. */
+/** Every machine-readable error code the domain raises. The upstream design notes lists each with its status. */
 export type ErrorCode =
   // Definitions
   | "invalid_key"

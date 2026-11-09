@@ -189,7 +189,7 @@ interface DefinitionsBody {
 /**
  * Adds every `/api/v1` route. Each one needs a project token of the project in its path (`auth: "project"`).
  * Only the two segment GETs and the PATCH register a user. `explain` and `definitions` never write.
- * The two segment GETs also record the read ("Usage" in prefbase/CLAUDE.md), after the answer is built and off the
+ * The two segment GETs also record the read ("Usage" in the upstream design notes), after the answer is built and off the
  * response path. `explain`, `definitions` and the PATCH are not reads.
  */
 export function addV1Routes(routes: Routes, { db, now, logger, functions, refreshOptions, recordRead: record = recordRead, onBackground = () => undefined }: V1Deps): void {

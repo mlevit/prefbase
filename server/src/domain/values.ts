@@ -426,7 +426,7 @@ async function setValuesIn(tx: Queryable, input: WriteInput, admin?: ChangeConte
   }
   const removals = unset.map(writable);
 
-  // A preference that a replace took over forwards each write to its replacement ("Replace" in prefbase/CLAUDE.md).
+  // A preference that a replace took over forwards each write to its replacement ("Replace" in the upstream design notes).
   const keyOf = new Map(named);
   const forwards = await loadForwards(tx, [...keyOf.keys()]);
   for (const f of forwards.values()) {
