@@ -7,8 +7,8 @@ The Python client of [Prefbase](../../README.md). An app reads and writes the pr
 - It is synchronous and thread-safe. One client serves every thread of a process.
 - A read does not fail while the SDK has some older value or a default to give.
 
-It does the same as the [Node SDK](../node/README.md), with Python names. The package is private (version 0.1.0) until
-Prefbase is released.
+It does the same as the [Node SDK](../node/README.md), with Python names. Version 0.1.0 is not published to a registry. Install it
+from this checkout (see Install).
 
 ## Install
 

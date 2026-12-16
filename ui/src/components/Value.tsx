@@ -342,12 +342,22 @@ function isScalar(v: unknown): v is string | number | boolean {
   return typeof v === "string" || typeof v === "number" || typeof v === "boolean";
 }
 
+/** A non-empty list or map: shown as indented JSON in a block, not squeezed onto one line. */
+export function isJsonBlock(value: unknown): boolean {
+  return value !== null && typeof value === "object" && Object.keys(value).length > 0;
+}
+
+/** Indented JSON in a block that wraps long lines. Storage stays compact: this is only how it reads. */
+export function JsonBlock({ value }: { value: unknown }) {
+  return <pre className="min-w-0 basis-full font-mono text-xs leading-5 break-all whitespace-pre-wrap text-fg">{JSON.stringify(value, null, 2)}</pre>;
+}
+
 /**
  * A stored or default value, readable: a list or map of plain values as chips, anything else as one line of JSON.
  * An empty list or map shows `[]` or `{}`.
  */
 export function ValueView({ value }: { value: unknown }) {
-  const code = <code className="min-w-0 font-mono break-all text-fg">{defaultSummary(value)}</code>;
+  const code = isJsonBlock(value) ? <JsonBlock value={value} /> : <code className="min-w-0 font-mono break-all text-fg">{defaultSummary(value)}</code>;
   let chips: string[] | undefined;
   if (Array.isArray(value) && value.length > 0 && value.every(isScalar)) chips = value.map(String);
   else if (value !== null && typeof value === "object" && !Array.isArray(value)) {

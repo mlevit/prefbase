@@ -8,7 +8,7 @@ import { ErrorText } from "../components/ErrorState.js";
 import { Switch } from "../components/Switch.js";
 import { useToast } from "../components/Toast.js";
 import { MapEntries, OptionsChecklist, SourceBadge, ValueInput, ValueView, type Choice } from "../components/Value.js";
-import { entriesValue, entryRows, errorLines, isCollection, parseValueText, valueText } from "../definition.js";
+import { entriesValue, editText, entryRows, errorLines, isCollection, parseValueText, valueText } from "../definition.js";
 import { defaultSummary, fieldOrder } from "../format.js";
 import { s } from "../strings.js";
 
@@ -112,7 +112,7 @@ export function ValueEditor({
 }) {
   const toast = useToast();
   const nullable = definition.nullable === true;
-  const [text, setText] = useState(() => valueText(definition.type, slot.value));
+  const [text, setText] = useState(() => editText(definition.type, slot.value));
   const [bool, setBool] = useState(slot.value === true);
   const [isNull, setIsNull] = useState(nullable && slot.value === null);
   const [fieldError, setFieldError] = useState<string | undefined>(undefined);

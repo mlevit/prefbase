@@ -89,9 +89,10 @@ stored values the change touches.
 `prefbase rename <p> <s> <key> <new-key>`: the old key stays as an alias.
 
 **Fix a mistake in a draft.** A draft is not served, so it can change in place (no new version) and be discarded. Edit
-it in the admin UI, apply a definition file that changes it, or call `PATCH .../preferences/{key}` with a revision-style
-`{ "patch": { ... } }`. Discard it with `DELETE .../preferences/{key}` and `{"confirm":"<key>"}`. The CLI has no
-command for either yet: `prefbase prefs edit` makes a revision, and a revision of a draft is refused.
+it with `prefbase prefs edit` (on a draft it changes the draft in place), in the admin UI, or by applying a definition
+file that changes it. The HTTP route is `PATCH .../preferences/{key}` with a revision-style `{ "patch": { ... } }`.
+Discard it with `prefbase prefs discard <p> <s> <key>`, which is a preview until you add `--confirm <key>`. The HTTP
+route is `DELETE .../preferences/{key}` with `{"confirm":"<key>"}`.
 
 **Write a function.** Read [functions.md](functions.md). Write the source, test it with a token that has the
 functions scope: `prefbase prefs test <p> <s> <key> --kind options --source-file fn.js`. A person must give you that

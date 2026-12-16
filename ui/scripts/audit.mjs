@@ -1,6 +1,8 @@
 #!/usr/bin/env node
-// The UI audit: drives every screen of a running Prefbase in Chrome for Testing and measures the layout, the focus,
+// The UI audit: drives every screen of a running Prefbase in Playwright's Chromium and measures the layout, the focus,
 // the contrast and the keyboard flow. It starts no server. It prints a table of findings and exits 1 when there is one.
+// The browser is Playwright's Chromium (`bunx playwright-core install chromium`, kept in ~/Library/Caches/ms-playwright),
+// or the binary of --chrome or CHROME_PATH. It is never the real Google Chrome.
 //
 //   node ui/scripts/audit.mjs --base http://127.0.0.1:<port> [--out <dir>] [--widths 375,1280]
 //          [--themes light] [--screens projects,helm-preferences] [--jobs <n>] [--chrome <binary>]
@@ -15,12 +17,11 @@
 // The screens come from the content that scripts/audit-seed.mjs makes (projects helm, stress, media, audit-empty,
 // audit-retired and audit-deleted). A screen whose content is missing is skipped and named in the output.
 
-import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { homedir, platform } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import puppeteer from "puppeteer-core";
+import { chromium } from "playwright-core";
 
 const WIDTHS = [320, 375, 768, 1280, 1920];
 const HEIGHT = { 320: 640, 375: 740, 768: 1024, 1280: 800, 1920: 1080 };
@@ -51,25 +52,6 @@ function parseArgs(argv) {
     process.exit(2);
   }
   return opts;
-}
-
-/** The newest Chrome for Testing that `npx @puppeteer/browsers install chrome` left in ~/.cache/puppeteer. */
-async function findChrome() {
-  const root = join(homedir(), ".cache", "puppeteer", "chrome");
-  const dirs = (await readdir(root).catch(() => [])).filter((d) => /-\d+\.\d+\.\d+\.\d+$/.test(d));
-  const version = (d) => d.split("-").pop().split(".").map(Number);
-  dirs.sort((a, b) => {
-    const [x, y] = [version(a), version(b)];
-    for (let i = 0; i < 4; i++) if (x[i] !== y[i]) return y[i] - x[i];
-    return 0;
-  });
-  const dir = dirs[0];
-  if (dir === undefined) throw new Error(`no Chrome for Testing under ${root}: pass --chrome`);
-  if (platform() === "darwin") {
-    const app = (await readdir(join(root, dir))).find((d) => d.startsWith("chrome-mac"));
-    return join(root, dir, app, "Google Chrome for Testing.app", "Contents", "MacOS", "Google Chrome for Testing");
-  }
-  return join(root, dir, "chrome-linux64", "chrome");
 }
 
 // ---- Sign-in and the content the screens need ----
@@ -242,7 +224,7 @@ async function discover(api) {
 }
 
 // ---- What runs in the page ----
-// Puppeteer sends this function's source to every new document, so it must not use anything outside itself.
+// Playwright sends this function's source to every new document, so it must not use anything outside itself.
 
 function auditLib() {
   const A = {};
@@ -707,13 +689,30 @@ function auditLib() {
     const el = document.activeElement;
     // A focus guard of Base UI's focus trap passes focus on: it is not a stop of its own.
     if (!el || el === document.body || el === document.documentElement || el.hasAttribute("data-base-ui-focus-guard")) return { out, done: true };
-    const s = getComputedStyle(el);
-    const r = el.getBoundingClientRect();
-    const width = s.outlineStyle !== "none" ? parseFloat(s.outlineWidth) || 0 : 0;
+    const ringOf = (node) => {
+      const ns = getComputedStyle(node);
+      return { s: ns, width: ns.outlineStyle !== "none" ? parseFloat(ns.outlineWidth) || 0 : 0 };
+    };
+    // A ring may be drawn by a frame around the element, not by the element: the code editor's text area has no outline of its own, and
+    // its frame draws it (`has-[textarea:focus-visible]`, Code.tsx). The ring is then the frame's, so both rules measure the frame.
+    let holder = el;
+    let { s, width } = ringOf(el);
+    if (width === 0 && s.boxShadow === "none") {
+      let a = el.parentElement;
+      for (let up = 0; a && a !== document.body && up < 4; up++, a = a.parentElement) {
+        const framed = ringOf(a);
+        if (framed.width > 0) {
+          holder = a;
+          ({ s, width } = framed);
+          break;
+        }
+      }
+    }
+    const r = holder.getBoundingClientRect();
     if (width === 0 && s.boxShadow === "none") out.push({ rule: "focus-visible", el: A.label(el), value: "no focus ring" });
     const grow = width > 0 ? (parseFloat(s.outlineOffset) || 0) + width : 0;
     const ring = { left: r.left - grow, top: r.top - grow, right: r.right + grow, bottom: r.bottom + grow };
-    for (let a = el.parentElement; a && a !== document.documentElement && a !== document.body; a = a.parentElement) {
+    for (let a = holder.parentElement; a && a !== document.documentElement && a !== document.body; a = a.parentElement) {
       const as = getComputedStyle(a);
       const cx = as.overflowX !== "visible";
       const cy = as.overflowY !== "visible";
@@ -721,7 +720,10 @@ function auditLib() {
       const ar = a.getBoundingClientRect();
       const left = ar.left + a.clientLeft;
       const top = ar.top + a.clientTop;
-      const cut = Math.max(cx ? left - ring.left : 0, cx ? ring.right - (left + a.clientWidth) : 0, cy ? top - ring.top : 0, cy ? ring.bottom - (top + a.clientHeight) : 0);
+      // A box taller than the scrolling area that holds it (a code box in a short sheet on a phone) cannot show its whole ring: the
+      // area scrolls to it. That is not a clipped ring, so a vertical cut counts only when the box would fit.
+      const fitsY = holder.getBoundingClientRect().height + 2 * grow <= a.clientHeight;
+      const cut = Math.max(cx ? left - ring.left : 0, cx ? ring.right - (left + a.clientWidth) : 0, cy && fitsY ? top - ring.top : 0, cy && fitsY ? ring.bottom - (top + a.clientHeight) : 0);
       if (cut > 0.5) {
         out.push({ rule: "focus-clip", el: A.label(el), value: `${cut.toFixed(1)}px of the ring cut by ${A.label(a)}` });
         break;
@@ -806,12 +808,13 @@ const note = (screen, width, theme, list) => {
 const skipped = [];
 const shots = [];
 
-const executablePath = opts.chrome ?? (await findChrome());
+// With no path, Playwright starts its own Chromium from its cache (full Chromium in the new headless mode, as Chrome for Testing was).
+const executablePath = opts.chrome ?? process.env.CHROME_PATH;
 // One browser per width, so the widths run side by side: one browser per process keeps keyboard focus simple.
 // Every Chrome start copies the app unless MacAppCodeSignClone is off (root CLAUDE.md section 5).
 const browsers = new Set();
 async function launch() {
-  const b = await puppeteer.launch({ executablePath, headless: true, args: ["--disable-features=MacAppCodeSignClone"] });
+  const b = await chromium.launch({ ...(executablePath ? { executablePath } : { channel: "chromium" }), headless: true, args: ["--disable-features=MacAppCodeSignClone"] });
   browsers.add(b);
   return b;
 }
@@ -827,37 +830,61 @@ try {
   let screens = await discover(api);
   if (opts.screens) screens = screens.filter((s) => opts.screens.includes(s.id));
   const host = new URL(opts.base).hostname;
-  /** A context signed in as the admin: the session cookie, or nothing when a proxy's headers sign in. */
-  async function signedIn(b) {
-    const context = await b.createBrowserContext();
-    if (auth.cookie) await context.setCookie({ name: "prefbase_session", value: auth.cookie, domain: host, path: "/", httpOnly: true, sameSite: "Strict" });
-    return context;
-  }
-  const context = await signedIn(browser);
-
   const consoleErrors = [];
   /** Names the screen a page is on, for the findings and the console errors it logs. */
   const track = (page, screen, theme) => Object.assign(page.audit, { screen, theme });
 
-  async function newPage(ctx, width, theme) {
-    const page = await ctx.newPage();
-    page.audit = { screen: "", width, theme, expectErrors: false };
+  /**
+   * A page in a context of its own, signed in as the admin (the session cookie, or nothing when a proxy's headers sign in).
+   * Playwright takes the viewport, the touch screen and the colour scheme as context options. `signedOut` leaves the cookie out.
+   * Close the page with `page.context().close()`.
+   */
+  async function newPage(b, width, theme, signedOut = false) {
     const coarse = width < COARSE_BELOW;
-    await page.setViewport({ width, height: HEIGHT[width] ?? 900, isMobile: coarse, hasTouch: coarse, deviceScaleFactor: 1 });
-    await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: theme }]);
-    if (Object.keys(auth.headers).length > 0) await page.setExtraHTTPHeaders(auth.headers);
-    await page.evaluateOnNewDocument(auditLib);
+    const context = await b.newContext({
+      viewport: { width, height: HEIGHT[width] ?? 900 },
+      isMobile: coarse,
+      hasTouch: coarse,
+      deviceScaleFactor: 1,
+      colorScheme: theme,
+      extraHTTPHeaders: auth.headers,
+    });
+    if (auth.cookie && !signedOut) await context.addCookies([{ name: "prefbase_session", value: auth.cookie, domain: host, path: "/", httpOnly: true, sameSite: "Strict" }]);
+    const page = await context.newPage();
+    page.audit = { screen: "", width, theme, expectErrors: false, inflight: new Set(), lastActivity: Date.now() };
+    await page.addInitScript(auditLib);
     const where = () => ({ screen: page.audit.screen, width: page.audit.width, theme: page.audit.theme });
     page.on("console", (msg) => {
       if (msg.type() === "error" && !page.audit.expectErrors) consoleErrors.push({ ...where(), text: msg.text() });
     });
     page.on("pageerror", (err) => consoleErrors.push({ ...where(), text: String(err) }));
+    // Playwright's "networkidle" waits 500 ms. The audit counts the requests itself, to wait the 150 ms it always waited.
+    const done = (req) => {
+      page.audit.inflight.delete(req);
+      page.audit.lastActivity = Date.now();
+    };
+    page.on("request", (req) => {
+      page.audit.inflight.add(req);
+      page.audit.lastActivity = Date.now();
+    });
+    page.on("requestfinished", done);
+    page.on("requestfailed", done);
     return page;
   }
 
+  /** Waits until no request has been in flight for 150 ms, for at most 10 s. */
+  async function networkIdle(page) {
+    const end = Date.now() + 10_000;
+    while (Date.now() < end) {
+      const { inflight, lastActivity } = page.audit;
+      if (inflight.size === 0 && Date.now() - lastActivity >= 150) return;
+      await new Promise((r) => setTimeout(r, 25));
+    }
+  }
+
   async function settle(page) {
-    await page.waitForNetworkIdle({ idleTime: 150, timeout: 10_000 }).catch(() => undefined);
-    await page.waitForFunction(() => !document.querySelector('[aria-busy="true"], svg[class*="animate-spin"]'), { timeout: 10_000 }).catch(() => undefined);
+    await networkIdle(page);
+    await page.waitForFunction(() => !document.querySelector('[aria-busy="true"], svg[class*="animate-spin"]'), undefined, { timeout: 10_000 }).catch(() => undefined);
     await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => undefined))));
   }
 
@@ -877,7 +904,18 @@ try {
       // An open sheet, dialog or menu lives in a portal outside the landmarks, as the dialog pattern has it.
       const rules = window.__audit.overlay() ? { region: { enabled: false } } : {};
       const r = await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] }, rules, resultTypes: ["violations"] });
-      return r.violations.flatMap((v) => v.nodes.map((n) => ({ rule: `axe:${v.id}`, el: n.target.join(" "), value: n.failureSummary?.split("\n")[1]?.trim() ?? v.help })));
+      // A target that the page has scrolled under the sticky header is not a defect. axe reports it as "partially
+      // obscured" with the visible strip as its size, but the header covers it only while the page is scrolled there: an opening
+      // editor scrolls its row into view and leaves the card above it half under the header (the Publish button of a pending
+      // revision, 80 x 12 px visible). Such a target is skipped when its top edge is above the header's bottom edge, so the
+      // rule still fails a target that a fixed layer covers with its own top edge below the header.
+      const headerBottom = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+      const scrolledUnderHeader = (v, n) => {
+        if (v.id !== "target-size" || !n.any.some((a) => a.data?.messageKey === "partiallyObscured") || n.target.length !== 1) return false;
+        const el = document.querySelector(n.target[0]);
+        return el !== null && el.getBoundingClientRect().top < headerBottom;
+      };
+      return r.violations.flatMap((v) => v.nodes.filter((n) => !scrolledUnderHeader(v, n)).map((n) => ({ rule: `axe:${v.id}`, el: n.target.join(" "), value: n.failureSummary?.split("\n")[1]?.trim() ?? v.help })));
     });
     return result;
   }
@@ -918,7 +956,7 @@ try {
       const before = await page.evaluate((k) => window.__audit.hoverLook(k), i);
       const handle = await page.$(`[data-audit-hover="${i}"]`);
       if (!handle) continue;
-      await handle.hover().catch(() => undefined);
+      await handle.hover({ timeout: 2000 }).catch(() => undefined);
       await new Promise((r) => setTimeout(r, 200));
       const after = await page.evaluate((k) => window.__audit.hoverLook(k), i);
       if (before !== "" && before === after) list.push({ rule: "hover-feedback", el: await page.evaluate((k) => window.__audit.label(document.querySelector(`[data-audit-hover="${k}"]`)), i), value: "hover changes nothing" });
@@ -930,12 +968,13 @@ try {
   async function open(page, overlay) {
     const pattern = overlay.trigger instanceof RegExp ? overlay.trigger.source : overlay.trigger;
     const flags = overlay.trigger instanceof RegExp ? overlay.trigger.flags : null;
-    if (!(await page.evaluate((p, f) => window.__audit.mark(p, f), pattern, flags))) return false;
+    if (!(await page.evaluate(([p, f]) => window.__audit.mark(p, f), [pattern, flags]))) return false;
     await page.click("[data-audit-trigger]");
-    if (overlay.kind === "editor") await page.waitForSelector("form[data-value-editor]", { timeout: 5000 }).catch(() => undefined);
+    // Puppeteer's waitForSelector waited for the element to exist. Playwright's waits for it to show, so `attached` keeps the old rule.
+    if (overlay.kind === "editor") await page.waitForSelector("form[data-value-editor]", { state: "attached", timeout: 5000 }).catch(() => undefined);
     // A test run of function code, or an audit row's stored change, shows in the page: no overlay opens.
-    else if (overlay.kind === "panel") await page.waitForSelector(overlay.waitFor ?? "[data-function-result]", { timeout: 15_000 }).catch(() => undefined);
-    else await page.waitForFunction(() => window.__audit.overlay() !== undefined, { timeout: 5000 }).catch(() => undefined);
+    else if (overlay.kind === "panel") await page.waitForSelector(overlay.waitFor ?? "[data-function-result]", { state: "attached", timeout: 15_000 }).catch(() => undefined);
+    else await page.waitForFunction(() => window.__audit.overlay() !== undefined, undefined, { timeout: 5000 }).catch(() => undefined);
     await settle(page);
     // A variant of a form: choose options in its selects (by label) and turn on switches (by label) first.
     for (const [label, value] of overlay.select ?? []) {
@@ -946,7 +985,7 @@ try {
         control?.setAttribute("data-audit-select", "");
         return control !== null && control !== undefined;
       }, label);
-      if (found) await page.select("[data-audit-select]", value);
+      if (found) await page.selectOption("[data-audit-select]", value);
     }
     for (const label of overlay.toggle ?? []) {
       await page.evaluate((text) => {
@@ -960,14 +999,13 @@ try {
     // choice that is not there is named in the output, so a variant never passes without the state it is for.
     for (const [group, option] of overlay.choose ?? []) {
       const found = await page.evaluate(
-        (g, o) => {
+        ([g, o]) => {
           const set = [...(window.__audit.overlay() ?? document).querySelectorAll("fieldset")].find((f) => f.querySelector(":scope > legend")?.textContent.trim().startsWith(g));
           const l = [...(set?.querySelectorAll("label") ?? [])].find((x) => x.textContent.trim().startsWith(o));
           l?.querySelector('input[type="radio"]')?.setAttribute("data-audit-select", "");
           return l !== undefined;
         },
-        group,
-        option,
+        [group, option],
       );
       if (found) await page.click('input[type="radio"][data-audit-select]');
       else if (!skipped.includes(`${overlay.trigger}: no choice ${option} in ${group}`)) skipped.push(`${overlay.trigger}: no choice ${option} in ${group}`);
@@ -986,7 +1024,7 @@ try {
       await page.click("[data-audit-click]");
       await page.evaluate(() => document.querySelector("[data-audit-click]")?.removeAttribute("data-audit-click"));
       // A test run of function code, or a dry run of a migration or a replace.
-      await page.waitForSelector("[data-function-result], [data-dry-run]", { timeout: 15_000 }).catch(() => undefined);
+      await page.waitForSelector("[data-function-result], [data-dry-run]", { state: "attached", timeout: 15_000 }).catch(() => undefined);
       await settle(page);
     }
     return true;
@@ -996,9 +1034,8 @@ try {
   const titles = new Map();
   async function runWidth(width) {
     const b = await launch();
-    const ctx = await signedIn(b);
     for (const theme of opts.themes) {
-      const page = await newPage(ctx, width, theme);
+      const page = await newPage(b, width, theme);
       const coarse = width < COARSE_BELOW;
       const first = theme === opts.themes[0];
       for (const screen of screens) {
@@ -1006,7 +1043,7 @@ try {
         page.audit.expectErrors = screen.missing === true;
         await page.goto(new URL(screen.path, opts.base).href, { waitUntil: "domcontentloaded" });
         await settle(page);
-        if (await page.$('h1 ::-p-text(Sign in)')) {
+        if (await page.$('h1:has-text("Sign in")')) {
           skipped.push(`${screen.id}: the session ended`);
           continue;
         }
@@ -1062,7 +1099,7 @@ try {
           await settle(page);
           // Base UI moves focus back once the closing overlay has left the page.
           await page
-            .waitForFunction(() => !document.querySelector('[role="dialog"]:not([aria-label="Notifications"] *), [role="alertdialog"], [role="menu"]'), { timeout: 2000 })
+            .waitForFunction(() => !document.querySelector('[role="dialog"]:not([aria-label="Notifications"] *), [role="alertdialog"], [role="menu"]'), undefined, { timeout: 2000 })
             .catch(() => undefined);
           const back = await page.evaluate(() => ({ open: window.__audit.overlay() !== undefined, focus: document.activeElement?.hasAttribute("data-audit-trigger") ?? false, at: window.__audit.label(document.activeElement) }));
           if (back.open) note(name, width, "-", [{ rule: "escape-closes", el: name, value: "Escape left it open" }]);
@@ -1071,11 +1108,22 @@ try {
         if (screen.toastCheck && first) await toastScenario(page, screen, width);
         if (screen.tabsCheck && first && coarse) await tabsEdge(page, screen, width);
       }
-      await page.close();
+      await page.context().close();
     }
     browsers.delete(b);
     await b.close();
   }
+  // The toast scenario saves a value of a project-scope segment, and each width runs in its own Chrome at the same time. A save uses the
+  // revision its page read, so a save of another width in between answers 412 "Changed elsewhere" and shows no toast. One
+  // width at a time runs the scenario, from loading the page to its save, so each page reads the revision the last save left. It is
+  // declared before the widths start: a `let` below them would not exist yet when the first width calls it.
+  let toastTurn = Promise.resolve();
+  const oneToastAtATime = (task) => {
+    const run = toastTurn.then(task);
+    toastTurn = run.catch(() => undefined);
+    return run;
+  };
+
   // At most --jobs widths at once (default: all).
   const queue = [...opts.widths];
   await Promise.all(
@@ -1085,7 +1133,11 @@ try {
   );
 
   /** At the toasts' corner: save a value, then open the next row's editor low in the viewport while the toast shows. */
-  async function toastScenario(page, screen, width) {
+  function toastScenario(page, screen, width) {
+    return oneToastAtATime(() => toastScenarioAlone(page, screen, width));
+  }
+
+  async function toastScenarioAlone(page, screen, width) {
     const name = `${screen.id}+toast`;
     track(page, name, "-");
     await page.goto(new URL(screen.path, opts.base).href, { waitUntil: "domcontentloaded" });
@@ -1108,7 +1160,7 @@ try {
     };
     if (!(await lowAndClick(0))) return skipped.push(`${name}: no value to edit`);
     await page.click('form button[type="submit"]');
-    await page.waitForSelector('[aria-label="Notifications"] > *', { timeout: 5000 }).catch(() => undefined);
+    await page.waitForSelector('[aria-label="Notifications"] > *', { state: "attached", timeout: 5000 }).catch(() => undefined);
     if (!(await lowAndClick(1))) return skipped.push(`${name}: no second value to edit`);
     const list = await page.evaluate(() => window.__audit.toastOverlap());
     if ((await page.$('[aria-label="Notifications"] > *')) === null) list.push({ rule: "toast-overlap", el: "the toast", value: "no toast showed after Save, so the check did not run" });
@@ -1135,7 +1187,7 @@ try {
   // ---- Once per run, at 375 and 1280 when they are in the list. ----
   const onceWidths = opts.widths.filter((w) => w === 375 || w === 1280);
   for (const width of onceWidths.length > 0 ? onceWidths : opts.widths.slice(0, 1)) {
-    const page = await newPage(context, width, "light");
+    const page = await newPage(browser, width, "light");
     track(page, "once", "light");
 
     // The theme menu, for real: Dark, Light, then System with a dark device. Both dark copies of the tokens match.
@@ -1144,15 +1196,15 @@ try {
     const pick = async (choice) => {
       await page.evaluate(() => window.__audit.mark("account menu$", ""));
       await page.click("[data-audit-trigger]");
-      await page.waitForSelector('[role="menuitemradio"]', { timeout: 5000 });
-      await page.locator(`[role="menuitemradio"] ::-p-text(${choice})`).click();
+      await page.waitForSelector('[role="menuitemradio"]', { state: "attached", timeout: 5000 });
+      await page.locator('[role="menuitemradio"]', { hasText: choice }).first().click();
       await page.keyboard.press("Escape");
       await settle(page);
       return page.evaluate(() => ({ theme: document.documentElement.dataset.theme ?? "system", bg: window.__audit.rgba(getComputedStyle(document.body).backgroundColor) }));
     };
     const dark = await pick("Dark");
     const light = await pick("Light");
-    await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "dark" }]);
+    await page.emulateMedia({ colorScheme: "dark" });
     const system = await pick("System");
     const isDark = (c) => c.r + c.g + c.b < 150;
     if (dark.theme !== "dark" || !isDark(dark.bg)) note("theme-menu", width, "dark", [{ rule: "theme-menu", el: "Dark", value: `data-theme ${dark.theme}, background ${JSON.stringify(dark.bg)}` }]);
@@ -1165,7 +1217,7 @@ try {
         return Object.fromEntries([...new Set(names)].map((n) => [n, s.getPropertyValue(n).trim()]));
       });
     const viaMedia = await tokens();
-    await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "light" }]);
+    await page.emulateMedia({ colorScheme: "light" });
     await page.evaluate(() => (document.documentElement.dataset.theme = "dark"));
     const viaAttr = await tokens();
     await page.evaluate(() => delete document.documentElement.dataset.theme);
@@ -1173,7 +1225,7 @@ try {
     if (differ.length > 0) note("theme-tokens", width, "dark", [{ rule: "theme-tokens", el: ":root", value: `the two dark copies differ in ${differ.join(", ")}` }]);
 
     // Reduced motion: a sheet opens with no transition.
-    await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+    await page.emulateMedia({ reducedMotion: "reduce" });
     if (await open(page, { trigger: "New project" })) {
       const moving = await page.evaluate(() => {
         const o = window.__audit.overlay();
@@ -1186,7 +1238,7 @@ try {
       if (moving.length > 0) note("reduced-motion", width, "light", [{ rule: "reduced-motion", el: moving.join(", "), value: "moves although the device asks for reduced motion" }]);
       await page.keyboard.press("Escape");
     }
-    await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "no-preference" }, { name: "prefers-color-scheme", value: "light" }]);
+    await page.emulateMedia({ reducedMotion: "no-preference", colorScheme: "light" });
 
     // The favicon answers.
     const icon = await page.evaluate(async () => {
@@ -1201,7 +1253,9 @@ try {
       const helm = new URL(projectPath("helm"), opts.base).href;
       // Loading: slow answers show a skeleton or a spinner, never a blank page.
       track(page, "loading", "light");
-      await page.emulateNetworkConditions({ download: -1, upload: -1, latency: 1200 });
+      // Playwright has no network throttle: the DevTools command that Puppeteer's emulateNetworkConditions sent. -1 means no cap.
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 1200, downloadThroughput: -1, uploadThroughput: -1 });
       await page.goto(helm, { waitUntil: "domcontentloaded" });
       let sawStatus = false;
       for (let i = 0; i < 40 && !sawStatus; i++) {
@@ -1210,7 +1264,7 @@ try {
       }
       if (sawStatus) await shot(page, width, "light", "loading", false);
       else note("loading", width, "light", [{ rule: "loading-state", el: "main", value: "no skeleton or spinner while the page loads" }]);
-      await page.emulateNetworkConditions(null);
+      await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
       await settle(page);
 
       // Scroll restoration: back from a preference returns to the same place in the list.
@@ -1228,7 +1282,7 @@ try {
       });
       if (y > 0) {
         await page.click("[data-audit-trigger]");
-        await page.waitForFunction(() => location.pathname.split("/").length > 4, { timeout: 5000 });
+        await page.waitForFunction(() => location.pathname.split("/").length > 4, undefined, { timeout: 5000 });
         await settle(page);
         // A new page takes focus on its heading, also when its code and data loaded after the click.
         const focused = await page.evaluate(() => document.activeElement?.tagName ?? "");
@@ -1244,10 +1298,10 @@ try {
         if (forward > 2) note("scroll-restore", width, "light", [{ rule: "scroll-restore", el: "window", value: `forward to the preference at ${forward}px, not at its top` }]);
         // Back, then a click at once, while the list still restores its place: the new page starts at its top.
         await page.goBack({ waitUntil: "domcontentloaded" });
-        const link = await page.waitForSelector('a[href*="/preferences/"]', { visible: true, timeout: 5000 }).catch(() => null);
+        const link = await page.waitForSelector('a[href*="/preferences/"]', { state: "visible", timeout: 5000 }).catch(() => null);
         if (link) {
           await link.click();
-          await page.waitForFunction(() => location.pathname.split("/").length > 4, { timeout: 5000 });
+          await page.waitForFunction(() => location.pathname.split("/").length > 4, undefined, { timeout: 5000 });
           await settle(page);
           const after = await page.evaluate(() => scrollY);
           if (after > 2) note("scroll-restore", width, "light", [{ rule: "scroll-restore", el: "window", value: `a click during Back's restore left the new page at ${after}px` }]);
@@ -1265,28 +1319,27 @@ try {
       track(page, "offline", "light");
       page.audit.expectErrors = true;
       let blocked = /^$/;
-      const onRequest = (req) => {
-        if (blocked.test(new URL(req.url()).pathname)) void req.abort("internetdisconnected");
-        else void req.continue();
+      const onRoute = (route) => {
+        if (blocked.test(new URL(route.request().url()).pathname)) void route.abort("internetdisconnected");
+        else void route.continue();
       };
-      await page.setRequestInterception(true);
-      page.on("request", onRequest);
+      await page.route("**/*", onRoute);
       const alertOf = () => page.evaluate(() => ({ alert: document.querySelector('[role="alert"]')?.textContent ?? "", h1: document.querySelector("h1")?.textContent ?? "", buttons: [...document.querySelectorAll("button")].map((b) => b.textContent.trim()) }));
       // 1. A tab whose data does not load shows the error with Try again.
       await page.goto(helm, { waitUntil: "domcontentloaded" });
       await settle(page);
       blocked = /^\/api\//;
-      await page.locator('nav[aria-label="Project sections"] ::-p-text(Users)').click();
-      await page.waitForSelector('[role="alert"]', { timeout: 5000 }).catch(() => undefined);
+      await page.locator('nav[aria-label="Project sections"]').getByText("Users").first().click();
+      await page.waitForSelector('[role="alert"]', { state: "attached", timeout: 5000 }).catch(() => undefined);
       const tab = await alertOf();
       if (!tab.alert.includes("did not answer") || !tab.buttons.includes("Try again")) note("offline", width, "light", [{ rule: "offline-state", el: "Users tab", value: `shows "${tab.alert.slice(0, 80)}" ${tab.buttons.includes("Try again") ? "with" : "without"} Try again` }]);
       await shot(page, width, "light", "offline-tab", false);
       // 2. A reload while the API is down shows the app's error, and Try again brings the app back.
       await page.reload({ waitUntil: "domcontentloaded" });
-      await page.waitForSelector('[role="alert"]', { timeout: 5000 }).catch(() => undefined);
+      await page.waitForSelector('[role="alert"]', { state: "attached", timeout: 5000 }).catch(() => undefined);
       await shot(page, width, "light", "offline-reload", false);
       blocked = /^$/;
-      const retry = await page.$("button ::-p-text(Try again)");
+      const retry = await page.$('button:has-text("Try again")');
       if (retry) {
         await retry.click();
         await settle(page);
@@ -1302,19 +1355,17 @@ try {
       if (chunk.h1 === "" && chunk.alert === "") note("offline", width, "light", [{ rule: "offline-state", el: "lazy screen", value: "a screen whose code did not load is blank" }]);
       await shot(page, width, "light", "offline-chunk", false);
       blocked = /^$/;
-      page.off("request", onRequest);
-      await page.setRequestInterception(false);
+      await page.unroute("**/*", onRoute);
       page.audit.expectErrors = false;
     }
-    await page.close();
+    await page.context().close();
   }
 
   // The sign-in screen, in a context with no session.
   if (auth.cookie && (opts.screens === undefined || opts.screens.includes("sign-in"))) {
-    const signedOut = await browser.createBrowserContext();
     for (const width of opts.widths) {
       for (const theme of opts.themes) {
-        const page = await newPage(signedOut, width, theme);
+        const page = await newPage(browser, width, theme, true);
         const coarse = width < COARSE_BELOW;
         track(page, "sign-in", theme);
         // Signed out, GET /api/admin/me answers 401 and GET /api/admin/setup 404: the console logs both, as expected.
@@ -1324,10 +1375,9 @@ try {
         note("sign-in", width, theme, await measure(page, coarse, true));
         if (theme === opts.themes[0]) note("sign-in", width, "-", (await page.evaluate(() => window.__audit.title())).findings);
         await shot(page, width, theme, "sign-in", true);
-        await page.close();
+        await page.context().close();
       }
     }
-    await signedOut.close();
   }
 
   // Titles: two screens never share one. One page with other filters in its query (/audit?project=none) is one screen.
@@ -1351,12 +1401,10 @@ try {
       .join("")}</div>`;
     const file = join(out, `contact-${key}.html`);
     await writeFile(file, html);
-    await sheetPage.setViewport({ width: 6 * (thumb + 12) + 32, height: 800 });
+    await sheetPage.setViewportSize({ width: 6 * (thumb + 12) + 32, height: 800 });
     await sheetPage.goto(pathToFileURL(file).href, { waitUntil: "load" });
     await sheetPage.screenshot({ path: join(out, `contact-${key}.png`), fullPage: true });
   }
-
-  await context.close();
 } finally {
   await closeAll();
 }

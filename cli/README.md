@@ -7,7 +7,7 @@ file that you review in git, and backs up the database.
 - One runtime dependency, `better-sqlite3`, for `backup` of a SQLite database. Only `backup` loads it.
 - It asks no questions, prints no colour, and has fixed exit codes. Scripts and agents can rely on its output.
 
-The package is private (version 0.0.0) until Prefbase is released.
+Nothing is published to npm. Build it in a checkout (`bun install && bun run build`) and run it with `node cli/dist/main.js`.
 
 ## Quickstart
 
@@ -74,7 +74,8 @@ preference is named by three arguments: `<project> <segment> <key>`.
 | `prefs list <project> [--segment <segment>]` | List the preferences in every state. |
 | `prefs show <project> <segment> <key>` | The definition, state, pending revision, versions, aliases and last read, and the status of each function. |
 | `prefs create <project> <segment> <key> --type <type> --default <json> [...]` | Create a draft. `--nullable`, `--element`, `--constraints`, `--description`, `--note`, or a whole `--definition <json>`. |
-| `prefs edit <project> <segment> <key> [...]` | Make a pending revision of a public or deprecated preference. It prints the change class and the impact. |
+| `prefs edit <project> <segment> <key> [...]` | Change a draft in place, or make a pending revision of a public or deprecated preference. A revision prints the change class and the impact. |
+| `prefs discard <project> <segment> <key> [--confirm <key>]` | Discard a draft: it and its version are deleted. Without `--confirm` it is a preview. The server refuses a preference that is not a draft (`not_draft`) and a draft that another row points at (`preference_in_use`). |
 | `prefs refresh <project> <segment> <key> --kind options\|default` | Run the preference's published options or default function now (see "Options and default functions"). |
 | `prefs test <project> <segment> <key> --kind options\|default --source-file <path>` | Run function code without saving it, and print the result, the console lines and the fetches. Needs the functions scope. |
 | `revision show\|publish\|discard <project> <segment> <key>` | Read, publish or discard the pending revision. |

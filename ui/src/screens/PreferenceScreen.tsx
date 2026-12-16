@@ -30,7 +30,7 @@ import { Breadcrumb, PageHeader } from "../components/Layout.js";
 import { PageSpinner, Skeleton } from "../components/Spinner.js";
 import { Time } from "../components/Time.js";
 import { useToast } from "../components/Toast.js";
-import { ValueView } from "../components/Value.js";
+import { isJsonBlock, JsonBlock, ValueView } from "../components/Value.js";
 import { ChevronRightIcon } from "../components/icons.js";
 import { diffDefinitions, holdsFunction } from "../definition.js";
 import { actorLabel, dateLabel, typeLabel } from "../format.js";
@@ -121,9 +121,9 @@ export function PreferenceScreen({ projectKey, segment, pref }: { projectKey: st
         actions={readOnly ? undefined : <Actions projectKey={projectKey} detail={d} definitions={definitions.data} tokenLocked={tokenLocked} onChanged={refresh} />}
       />
 
-      {readOnly && <Banner title={project.data.state === "retired" ? s.project.retiredTitle : s.segments.retired}>{s.detail.readOnly}</Banner>}
+      {readOnly && d.state !== "retired" && <Banner title={project.data.state === "retired" ? s.project.retiredTitle : s.segments.retired}>{s.detail.readOnly}</Banner>}
       {tokenLocked && !readOnly && <p className="text-sm leading-6 text-muted">{s.functions.tokenLocked}</p>}
-      <StateBanner detail={d} projectKey={projectKey} forward={<ForwardNote detail={d} runs={runs.data?.migrations} definitions={definitions.data} />} />
+      <StateBanner detail={d} projectKey={projectKey} readOnly={readOnly} forward={<ForwardNote detail={d} runs={runs.data?.migrations} definitions={definitions.data} />} />
       {d.pending !== null && (
         <PendingCard projectKey={projectKey} detail={d} pending={d.pending} readOnly={readOnly} tokenLocked={tokenLocked} tokenUser={tokenUser} onChanged={refresh} />
       )}
@@ -285,7 +285,7 @@ function Actions({
 }
 
 /** What the state means for apps: a draft is not served, a deprecation has a sunset and a replacement, a retirement a window. */
-function StateBanner({ detail: d, projectKey, forward }: { detail: PreferenceDetail; projectKey: string; /** Whether writes are copied to the replacement. */ forward: ReactNode }) {
+function StateBanner({ detail: d, projectKey, readOnly, forward }: { detail: PreferenceDetail; projectKey: string; readOnly: boolean; /** Whether writes are copied to the replacement. */ forward: ReactNode }) {
   if (d.state === "draft") return <Banner title={s.preferences.state.draft}>{s.detail.draftNote}</Banner>;
   if (d.state === "deprecated" && d.deprecated !== null) {
     const dep = d.deprecated;
@@ -316,7 +316,8 @@ function StateBanner({ detail: d, projectKey, forward }: { detail: PreferenceDet
         <p>
           <Time at={d.retiredAt} text={s.detail.retiredBody} />
         </p>
-        <p>{restoreWindowOpen(d.retiredAt) ? s.detail.restoreUntil(dateLabel(until)) : s.detail.restoreOver}</p>
+        {/* In a retired project or segment no restore is offered, so the one banner says why instead of a restore date. */}
+        <p>{readOnly ? s.detail.readOnly : restoreWindowOpen(d.retiredAt) ? s.detail.restoreUntil(dateLabel(until)) : s.detail.restoreOver}</p>
       </Banner>
     );
   }
@@ -393,9 +394,13 @@ function DefinitionView({ definition: def }: { definition: PreferenceDefinition 
   rows.push([f.nullable, def.nullable === true ? s.common.yes : s.common.no]);
   rows.push([
     f.default,
-    <code key="d" className="font-mono wrap-anywhere">
-      {JSON.stringify(def.default)}
-    </code>,
+    isJsonBlock(def.default) ? (
+      <JsonBlock key="d" value={def.default} />
+    ) : (
+      <code key="d" className="font-mono wrap-anywhere">
+        {JSON.stringify(def.default)}
+      </code>
+    ),
   ]);
   rows.push([
     f.rules,

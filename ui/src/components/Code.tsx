@@ -61,8 +61,8 @@ export function CodeEditor({
   const numbers = Array.from({ length: lineCount(value) }, (_, i) => i + 1);
   return (
     <Field label={label} help={help} error={error}>
-      {/* The frame draws the border, so the numbers sit inside it. No overflow clip here: it would cut the focus ring. */}
-      <div className="flex min-w-0 rounded-md border border-input bg-surface font-mono outline-accent has-[[aria-invalid=true]]:border-danger has-[textarea:focus-visible]:outline-2 has-[textarea:focus-visible]:outline-offset-2">
+      {/* The frame draws the border, so the numbers sit inside it. No overflow clip here: it would cut the focus ring. The frame holds the height cap, so the numbers and the text area stop together: a cap on the text area alone left the numbers and the coloured copy running past its scrollbar. */}
+      <div className="flex max-h-[45svh] min-w-0 rounded-md border border-input bg-surface font-mono outline-accent has-[[aria-invalid=true]]:border-danger has-[textarea:focus-visible]:outline-2 has-[textarea:focus-visible]:outline-offset-2">
         <div ref={gutter} aria-hidden="true" data-gutter className="shrink-0 overflow-hidden rounded-l-md border-r border-border bg-surface-2 px-2 py-2 text-right text-xs leading-6 text-muted">
           {numbers.map((n) => (
             <div key={n}>{n}</div>

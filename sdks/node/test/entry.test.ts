@@ -68,7 +68,10 @@ describe("the built package", () => {
     const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as Record<string, unknown>;
     expect(pkg.dependencies).toBeUndefined();
     expect(pkg.peerDependencies).toBeUndefined();
-    expect(pkg.private).toBe(true);
-    expect(pkg.version).toBe("0.1.0");
+    // Marked private upstream, so nothing there can publish it. The public copy drops the mark (oss/generate.py): its release workflow
+    // publishes it. The sync builds and tests that copy too, so both are right.
+    expect([true, undefined]).toContain(pkg.private);
+    // A release bumps the version, so the test checks its shape and not one number.
+    expect(pkg.version).toMatch(/^\d+\.\d+\.\d+$/);
   });
 });

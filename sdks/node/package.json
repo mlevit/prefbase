@@ -3,6 +3,20 @@
   "version": "0.1.0",
   "private": true,
   "description": "Prefbase SDK for Node.js: typed preferences with a cache, a copy on disk and safe fallbacks",
+  "license": "MIT",
+  "author": "Marat Levit",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mlevit/prefbase.git",
+    "directory": "sdks/node"
+  },
+  "homepage": "https://github.com/mlevit/prefbase#readme",
+  "bugs": "https://github.com/mlevit/prefbase/issues",
+  "keywords": ["preferences", "settings", "user-preferences", "feature-flags", "sdk"],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -38,6 +52,6 @@
     "eslint": "^9.39.4",
     "typescript": "6.0.3",
     "typescript-eslint": "8.72.1",
-    "vitest": "^5.0.2"
+    "vitest": "^5.0.5"
   }
 }

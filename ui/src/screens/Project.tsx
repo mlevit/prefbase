@@ -55,7 +55,7 @@ export function ProjectScreen({ projectKey, tab }: { projectKey: string; tab: Ta
         intro={
           <div className="flex flex-col gap-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge mono>{p.key}</Badge>
+              {p.key !== p.name && <Badge mono>{p.key}</Badge>}
               <span className="text-xs text-muted">{s.projects.definitionVersion(p.definitionVersion)}</span>
               {retired && <Badge>{s.projects.retired}</Badge>}
             </div>

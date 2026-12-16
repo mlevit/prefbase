@@ -19,7 +19,7 @@ Used to build, lint and test (not shipped in the container image):
   vite, @vitejs/plugin-react, tailwindcss, @tailwindcss/vite                         MIT
   vitest, jsdom, @testing-library/*                                                  MIT
   eslint, typescript-eslint, eslint-plugin-react-hooks, eslint-plugin-jsx-a11y       MIT
-  typescript, puppeteer-core                                                         Apache License 2.0
+  typescript, playwright-core                                                        Apache License 2.0
   axe-core                                                                           Mozilla Public License 2.0
 
 The Python SDK uses the Python standard library only. The Kotlin SDK uses the JDK's HttpURLConnection and org.json.

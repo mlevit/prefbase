@@ -21,6 +21,19 @@ interface Pending {
   /** A migrating change: the converter kinds that fit. */
   converters?: string[];
 }
+/** A draft after an edit in place: its version 1, changed. */
+interface DraftEdited {
+  key: string;
+  state: string;
+  version: number;
+  changes: { field: string; before?: unknown; after?: unknown }[];
+}
+interface Discarded {
+  segment: string;
+  key: string;
+  type: string;
+  versions: number;
+}
 interface Detail {
   segment: string;
   scope: string;
@@ -225,9 +238,10 @@ const prefs: Command[] = [
   },
   {
     name: "prefs edit",
-    summary: "Make a pending revision of a public or deprecated preference.",
+    summary: "Change a draft in place, or make a pending revision of a public or deprecated preference.",
     args: ADDRESS,
     help: [
+      "Change a draft: it changes in place, with no revision and no new version, because nothing reads a draft. definition_version does not change. The answer lists the changed fields.",
       "Change a public or deprecated preference. This makes a pending revision: nothing serves it until you publish it with prefbase revision publish. The answer shows the change class (safe, widening or migrating) and how many stored values it touches.",
       "A flag replaces its field whole. Give every constraint the new version keeps. A migrating change cannot publish. Migrate its stored values with prefbase migrate, or discard it. The pending revision blocks other changes until then.",
       "A revision of a preference with an options or a default function holds the function source too, so it needs an admin token with the functions scope: the server refuses it for another token (exit 3, function_needs_session).",
@@ -260,8 +274,54 @@ const prefs: Command[] = [
       if (c.flags["no-description"] === true) patch.description = null;
       if (Object.keys(patch).length === 0) throw usage("nothing to change", "give at least one of --type, --default, --nullable, --element, --constraints, --description");
       const note = str(c, "note");
+      const where = `${arg(c, "segment")}/${arg(c, "key")}`;
+      // A draft is never served and takes no writes, so it changes in place: no revision, no new version. The state is a read,
+      // so a dry run reads it too.
+      const { state } = await c.api().get<Detail>(prefPath(c));
+      if (state === "draft") {
+        const d = await c.api().send<DraftEdited>("PATCH", prefPath(c), { patch, ...(note !== undefined ? { note } : {}) });
+        c.out.result(d, () => [
+          `Changed the draft ${where} in place. Nothing reads a draft yet, and definition_version did not change.`,
+          ...d.changes.map((ch) => `  ${ch.field}: ${compact(ch.before)} -> ${compact(ch.after)}`),
+          `Publish it: prefbase publish ${arg(c, "project")} ${arg(c, "segment")} ${arg(c, "key")}`,
+          `Or discard it: prefbase prefs discard ${arg(c, "project")} ${arg(c, "segment")} ${arg(c, "key")} --confirm ${arg(c, "key")}`,
+        ]);
+        return;
+      }
       const p = await c.api().send<Pending>("POST", prefPath(c, "revision"), { patch, ...(note !== undefined ? { note } : {}) });
       c.out.result(p, () => [...pendingLines(p, `${arg(c, "segment")}/${p.key}`), ...nextSteps(c, p)]);
+    },
+  },
+  {
+    name: "prefs discard",
+    summary: "Discard a draft preference.",
+    usage: "prefs discard <project> <segment> <key> [--confirm <key>]",
+    args: ADDRESS,
+    help: [
+      "Discard a draft: delete it and its version in one transaction. A draft is never served, and it has no stored values, readers or usage, so nothing live changes. The key can be created again. There is no way back.",
+      "Without --confirm, it is a preview: it shows the draft and deletes nothing. Run it again with --confirm <key> to delete. The server refuses a --confirm that is not the preference key (confirm_mismatch), a preference that is not a draft (not_draft), and a draft that another row points at (preference_in_use).",
+      "To drop a pending revision of a public preference, use prefbase revision discard. To remove a public preference, deprecate and retire it.",
+    ],
+    flags: { confirm: { type: "string", value: "<key>", help: "The key of the preference, to confirm the discard. Without it, nothing is deleted." } },
+    write: true,
+    async run(c) {
+      const where = `${arg(c, "segment")}/${arg(c, "key")}`;
+      const confirm = str(c, "confirm");
+      if (confirm !== undefined) {
+        const gone = await c.api().send<Discarded>("DELETE", prefPath(c), { confirm });
+        c.out.result(gone, () => `Discarded the draft ${gone.segment}/${gone.key} (${gone.type}, ${gone.versions} version row${gone.versions === 1 ? "" : "s"}).`);
+        return;
+      }
+      // The preview is a read, so a dry run reads it too. The server decides what else refuses the delete.
+      const d = await c.api().get<Detail>(prefPath(c));
+      if (d.state !== "draft") {
+        throw refused("not_draft", `${where} is ${d.state}, not a draft`, "only a draft can be discarded: a pending revision goes with prefbase revision discard, and a public preference is deprecated and then retired", { key: arg(c, "key") });
+      }
+      c.out.result({ segment: d.segment, key: d.key, state: d.state, type: d.definition.type, default: d.definition.default }, () => [
+        `The draft ${where} (${String(d.definition.type)}, default ${compact(d.definition.default)}) would be discarded.`,
+        "Nothing was discarded. There is no way back.",
+        `To discard it, run again with: --confirm ${d.key}`,
+      ]);
     },
   },
   {

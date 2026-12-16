@@ -249,7 +249,7 @@ export function formFromDefinition(def: PreferenceDefinition, segment: string, k
     maxItems: num(c.maxItems),
     nullable,
     nullDefault,
-    defaultText: valueText(def.type, def.default),
+    defaultText: editText(def.type, def.default),
     defaultBool: def.default === true,
     description: def.description ?? "",
     optionsOn: options !== undefined,
@@ -487,6 +487,11 @@ export function valueText(type: PreferenceType, value: unknown): string {
   return typeof value === "string" && !isCollection(type) ? value : JSON.stringify(value);
 }
 
+/** `valueText` for an editor: a list or map as indented JSON, so it reads and edits well. The stored form stays compact (the value is parsed and sent as JSON). */
+export function editText(type: PreferenceType, value: unknown): string {
+  return isCollection(type) && value !== null ? JSON.stringify(value, null, 2) : valueText(type, value);
+}
+
 /** The text of a value's control as a JSON value, or what to fix. The server checks the value against its rules. */
 export function parseValueText(type: PreferenceType, text: string, bool: boolean): { value: unknown } | { error: string } {
   if (type === "bool") return { value: bool };
@@ -512,7 +517,7 @@ export interface EntryRow {
 
 /** The text of one entry's value: JSON for an object, as `valueText` for a scalar. */
 export function entryText(element: ElementDescriptor, value: unknown): string {
-  return element.type === "object" ? JSON.stringify(value ?? {}) : valueText(element.type, value);
+  return element.type === "object" ? JSON.stringify(value ?? {}, null, 2) : editText(element.type, value);
 }
 
 /** A stored map as rows, one per entry, in its order. Anything else gives no rows. */

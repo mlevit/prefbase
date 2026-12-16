@@ -9,7 +9,7 @@ its users, or of the project, through it. It follows the same behaviour as the [
 - A read does not fail while the SDK has an older value or a default to give.
 - One client is safe to share between threads.
 
-The library is version 0.1.0 and is not published to a registry yet. A build includes it from source.
+The library is version 0.1.0 and is not published to a registry. A build includes it from source.
 
 ## Install
 

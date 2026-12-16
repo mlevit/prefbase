@@ -15,7 +15,7 @@ export const COMMANDS: Command[] = [...adminCommands, ...prefCommands, ...valueC
 /** The sections of the root help, in order. Every command is in one. */
 const SECTIONS: [string, string[]][] = [
   ["Projects and segments", ["projects list", "projects create", "projects update", "projects retire", "projects delete", "segments list", "segments create", "segments update", "segments rename", "segments retire", "segments restore"]],
-  ["Preferences", ["prefs list", "prefs show", "prefs create", "prefs edit", "prefs refresh", "prefs test", "revision show", "revision publish", "revision discard"]],
+  ["Preferences", ["prefs list", "prefs show", "prefs create", "prefs edit", "prefs discard", "prefs refresh", "prefs test", "revision show", "revision publish", "revision discard"]],
   ["Lifecycle", ["publish", "deprecate", "retire", "restore", "rename", "aliases list", "aliases remove", "usage", "purge-retired"]],
   ["Definition files in git", ["export", "diff", "apply"]],
   ["Stored values of a changed preference", ["migrate", "migrations", "migration undo", "replace"]],

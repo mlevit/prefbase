@@ -143,7 +143,7 @@ describe("project-scope values on the Preferences tab", () => {
     const priority = await row("issues_priority");
     await user.click(priority.getByRole("button", { name: "Edit value of issues_priority" }));
     const box = priority.getByLabelText("Value of issues_priority");
-    expect(box).toHaveValue('["p0","p1","p2"]');
+    expect(box).toHaveValue(JSON.stringify(["p0", "p1", "p2"], null, 2));
     // paste: type() would read [ and { as key names.
     await user.clear(box);
     await user.paste('["p2"]');

@@ -271,6 +271,57 @@ describe("admin commands against a real server", () => {
     expectFailure(await cli(s, ["projects", "delete", "--json"]), 2, "usage");
   });
 
+  it("changes a draft in place, and discards a draft only with its typed key", async () => {
+    const version = async () => (await (await s.raw("GET", "/api/admin/projects/shop")).json() as { definitionVersion: number }).definitionVersion;
+    expect((await cli(s, ["prefs", "create", "shop", "prefs", "scratch", "--type", "int", "--default", "1"])).code).toBe(0);
+    const before = await version();
+
+    // An edit of a draft is a PATCH: no revision, no new version, and definition_version stays.
+    const edit = await cli(s, ["prefs", "edit", "shop", "prefs", "scratch", "--default", "2", "--description", "a scratch draft"]);
+    expect(edit.code, edit.stderr).toBe(0);
+    expect(edit.stdout).toContain("Changed the draft prefs/scratch in place");
+    expect(edit.stdout).toContain("default: 1 -> 2");
+    expect(edit.stdout).toContain("Publish it: prefbase publish shop prefs scratch");
+    expect(await version()).toBe(before);
+    const shown = json<{ state: string; version: number; versions: unknown[]; definition: { default: number }; pending: unknown }>(await cli(s, ["prefs", "show", "shop", "prefs", "scratch", "--json"]));
+    // The draft's version 1 is not published, so the list of published versions stays empty.
+    expect([shown.state, shown.version, shown.versions.length, shown.definition.default, shown.pending]).toEqual(["draft", 1, 0, 2, null]);
+    // A dry run reads the state and sends nothing.
+    const dry = await cli(s, ["prefs", "edit", "shop", "prefs", "scratch", "--default", "3", "--dry-run"]);
+    expect(dry.code).toBe(0);
+    expect(dry.stdout).toContain("PATCH");
+    expect(json<{ definition: { default: number } }>(await cli(s, ["prefs", "show", "shop", "prefs", "scratch", "--json"])).definition.default).toBe(2);
+
+    // Without --confirm, discard is a preview that deletes nothing.
+    const preview = await cli(s, ["prefs", "discard", "shop", "prefs", "scratch"]);
+    expect(preview.code).toBe(0);
+    expect(preview.stdout).toContain("would be discarded");
+    expect(preview.stdout).toContain("--confirm scratch");
+    expect((await cli(s, ["prefs", "show", "shop", "prefs", "scratch"])).code).toBe(0);
+    // The server refuses a confirm that is not the key.
+    expectFailure(await cli(s, ["prefs", "discard", "shop", "prefs", "scratch", "--confirm", "other", "--json"]), 3, "confirm_mismatch");
+    // A dry run with --confirm prints the request and sends nothing.
+    const dryDiscard = await cli(s, ["prefs", "discard", "shop", "prefs", "scratch", "--confirm", "scratch", "--dry-run"]);
+    expect(dryDiscard.stdout).toContain("DELETE");
+    expect((await cli(s, ["prefs", "show", "shop", "prefs", "scratch"])).code).toBe(0);
+
+    const gone = await cli(s, ["prefs", "discard", "shop", "prefs", "scratch", "--confirm", "scratch"]);
+    expect(gone.code, gone.stderr).toBe(0);
+    expect(gone.stdout).toContain("Discarded the draft prefs/scratch (int, 1 version row)");
+    expectFailure(await cli(s, ["prefs", "show", "shop", "prefs", "scratch", "--json"]), 4, "preference_not_found");
+    expect(await version()).toBe(before);
+    // The key can be created again.
+    expect((await cli(s, ["prefs", "create", "shop", "prefs", "scratch", "--type", "int", "--default", "1"])).code).toBe(0);
+
+    // Only a draft can be discarded: the preview and the real call refuse a public preference.
+    expectFailure(await cli(s, ["prefs", "discard", "shop", "prefs", "theme", "--json"]), 3, "not_draft");
+    expectFailure(await cli(s, ["prefs", "discard", "shop", "prefs", "theme", "--confirm", "theme", "--json"]), 3, "not_draft");
+    // A public preference still gets a revision from edit.
+    const rev = await cli(s, ["prefs", "edit", "shop", "prefs", "theme", "--description", "the colour scheme"]);
+    expect(rev.stdout).toContain("Pending revision of prefs/theme");
+    expect((await cli(s, ["revision", "discard", "shop", "prefs", "theme"])).code).toBe(0);
+  });
+
   it("shows a function's status, refreshes it, and refuses function source in create and edit before any write", async () => {
     expect((await cli(s, ["projects", "create", "tv"])).code).toBe(0);
     expect((await cli(s, ["segments", "create", "tv", "media", "--scope", "user"])).code).toBe(0);
@@ -321,7 +372,8 @@ describe("admin commands against a real server", () => {
     const { fetch: recorded, sent } = recordingFetch();
     const edit = expectFailure(await cli(s, ["prefs", "edit", "tv", "media", "genres", "--description", "Genres", "--json"], { fetch: recorded }), 3, "function_needs_session");
     expect(edit.hint).toContain("functions scope");
-    expect(sent).toEqual(["POST /api/admin/projects/tv/segments/media/preferences/genres/revision"]);
+    // The edit reads the state first (a draft changes in place), then sends the revision.
+    expect(sent).toEqual(["GET /api/admin/projects/tv/segments/media/preferences/genres", "POST /api/admin/projects/tv/segments/media/preferences/genres/revision"]);
     expectFailure(await cli(s, ["revision", "show", "tv", "media", "genres", "--json"]), 4, "no_pending_revision");
     const refusedEdit = await cli(s, ["prefs", "edit", "tv", "media", "genres", "--description", "Genres"]);
     expect(refusedEdit.code).toBe(3);

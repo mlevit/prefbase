@@ -1,6 +1,6 @@
 # Prefbase server image, with the built admin UI.
 #
-#   docker build -t prefbase prefbase
+#   docker build -t prefbase apps/prefbase
 #
 # The build context is this directory, the workspace root: it holds package.json, bun.lock and bunfig.toml.
 # Dockerfile.dockerignore (next to this file) sends only those, the workspace manifests, server/ and ui/.
@@ -39,7 +39,7 @@ FROM workspace AS prod-deps
 RUN bun install --linker hoisted --frozen-lockfile --ignore-scripts --production --filter @prefbase/server
 
 # Runtime: Node 22 LTS runs the server. bun is only the build tool.
-FROM node:22-alpine@sha256:0a7108bf6c7bf5de370ffb1a3ed6be93d405b43ff159f681a8d18c0e2bc2e402
+FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
 
 # Nothing runs npm, npx or corepack at run time, and the bundled copies carry CVEs, so remove them.
 # /data holds the SQLite database. The image's own `node` user (uid 1000) owns it.

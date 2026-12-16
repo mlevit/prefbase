@@ -361,7 +361,9 @@ for (const target of TARGETS) {
       expect(p.items.find((i) => i.key === "pinned_projects")?.impact).toMatchObject({ stored: { users: 1, project: 0 }, failing: 0 });
       const rows = await db().query<{ action: string; after_json: string | null; before_json: string | null }>("SELECT action, before_json, after_json FROM audit");
       expect(JSON.stringify(rows)).not.toContain(marker);
-      expect(JSON.stringify(rows)).not.toContain("799");
+      // Compare parsed values, not text: ids, hashes and times may hold the digits 799 by chance.
+      const numbers = (v: unknown): unknown[] => (v === null || typeof v !== "object" ? [v] : Object.values(v).flatMap(numbers));
+      expect(rows.flatMap((r) => [r.before_json, r.after_json]).flatMap((j) => (j === null ? [] : numbers(JSON.parse(j))))).not.toContain(799);
       const stamped = rows.filter((r) => r.after_json?.includes(p.plan_hash));
       expect(stamped.map((r) => r.action).sort()).toEqual([
         "definition.apply",

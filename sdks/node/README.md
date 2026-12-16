@@ -7,7 +7,16 @@ The Node.js client of [Prefbase](../../README.md). An app reads and writes the p
 - TypeScript types are included. You pass your own interface to type the values of a segment.
 - A read does not fail while the SDK has some older value or a default to give.
 
-The package is private (version 0.1.0) until Prefbase is released.
+## Install
+
+Nothing is published to npm. Build the SDK in a checkout of the repository, then install it from its folder:
+
+```sh
+bun install && bun run build          # in the checkout
+bun add /path/to/prefbase/sdks/node   # in your app
+```
+
+`import` and `require` both work after that.
 
 ## Quickstart
 

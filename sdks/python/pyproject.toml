@@ -8,6 +8,9 @@ version = "0.1.0"
 description = "Prefbase SDK for Python: typed preferences with a cache, a copy on disk and safe fallbacks"
 readme = "README.md"
 requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Marat Levit" }]
+keywords = ["preferences", "settings", "user-preferences", "sdk"]
 # No runtime dependency: the SDK uses the standard library only.
 dependencies = []
 classifiers = [
@@ -15,6 +18,10 @@ classifiers = [
   "Programming Language :: Python :: 3",
   "Typing :: Typed",
 ]
+
+[project.urls]
+Homepage = "https://github.com/mlevit/prefbase"
+Issues = "https://github.com/mlevit/prefbase/issues"
 
 [tool.setuptools]
 packages = ["prefbase"]
